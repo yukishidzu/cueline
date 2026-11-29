@@ -6,7 +6,9 @@
   "repository": { "type": "git", "url": "https://github.com/yukishidzu/cueline.git", "directory": "packages/core" },
   "publishConfig": { "access": "public" },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./style.css"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
