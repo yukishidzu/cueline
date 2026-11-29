@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "pnpm --filter @cueline/schema build && pnpm --filter @cueline/core build && pnpm --filter @cueline/vite build && pnpm --filter @cueline/react build && vite --force",
+    "dev:fast": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json"

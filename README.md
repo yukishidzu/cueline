@@ -200,8 +200,10 @@ Step transitions are strictly sequenced. The previous popover fades out complete
 ```sh
 pnpm install
 pnpm check
-pnpm --filter @cueline/playground dev
+pnpm dev
 ```
+
+`pnpm dev` rebuilds `@cueline/schema`, `@cueline/core`, `@cueline/vite`, and `@cueline/react` before starting Vite, so a pre-existing dev server can never validate configs against stale package code. `pnpm --filter @cueline/playground dev` does the same; use `dev:fast` only when the packages are already built and unchanged.
 
 `pnpm check` runs TypeScript, Vitest, all builds, the core size limit, and dependency/DOM safety boundary checks. Tests cover free-space geometry, mobile docking, XSS payloads, SVG sanitization, SSR imports, and versioned `onlyNew` tours.
 
