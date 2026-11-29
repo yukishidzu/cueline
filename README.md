@@ -54,7 +54,7 @@ Requirements: Node.js 20.19 or newer and a Vite-based application for build-time
    mode: tour
    defaults:
      placement: auto
-     padding: 6
+     padding: 4
    steps:
      - id: board
        target: "[data-cueline='board']"
@@ -117,13 +117,15 @@ const cueline = createCueline({
 
 Use `targets` instead of `target` for a multi-spotlight step. Set `primary: true` on the target used for scrolling and preferred popover placement.
 
+Automatic placement evaluates the area around every highlighted target and never selects a position that intersects one. Use `placement: top`, `bottom`, `left`, or `right` to pin a side explicitly; the engine docks only when that side has no clean room. A dock chooses the top or bottom half with more free space and caps its height to that space, so it does not cover the spotlighted targets either. Spotlight padding defaults to 4 px for a tight ring and can be overridden per step or target.
+
 ```yaml
 - id: collaboration
   targets:
     - selector: "[data-cueline='support']"
       primary: true
     - selector: "[data-cueline='team']"
-      padding: 8
+      padding: 4
   when:
     role: [admin, manager]
     viewport: desktop
@@ -204,7 +206,7 @@ pnpm --filter @cueline/playground dev
 The playground runs one six-step product tour across the whole page plus six self-contained lab scenarios:
 
 - three-target spotlight collapsing to one;
-- automatic versus forced placement;
+- automatic placement plus explicit top, bottom, left, and right;
 - a late target that mounts after the step starts;
 - skip, centered fallback, and recovery from a missing target;
 - 16/9 and 1/1 media;
