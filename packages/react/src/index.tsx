@@ -18,8 +18,20 @@ export interface CuelineProviderProps {
 }
 
 export function CuelineProvider({ children, options = {}, tours = [] }: CuelineProviderProps) {
-  const [cueline] = useState(() => createCueline(options));
+  const [cueline] = useState(() => createCueline({ ...options, devtools: false }));
   useEffect(() => cueline.register(tours), [cueline, tours]);
+  useEffect(() => {
+    if (!options.devtools) return;
+    let active = true;
+    let cleanup: (() => void) | undefined;
+    void import('@cueline/core/devtools').then(({ installCuelineBridge }) => {
+      if (active) cleanup = installCuelineBridge(cueline);
+    });
+    return () => {
+      active = false;
+      cleanup?.();
+    };
+  }, [cueline, options.devtools]);
   useEffect(() => () => cueline.destroy(), [cueline]);
   return <CuelineContext.Provider value={cueline}>{children}</CuelineContext.Provider>;
 }
