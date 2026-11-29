@@ -1,0 +1,190 @@
+# Cueline
+
+Cueline is an open-source, config-driven UI tour and spotlight engine for the web. Describe product guidance in YAML or JSON, validate it during the build, and run it with a small framework-independent core.
+
+The repository contains the v0.1 alpha runtime packages. The visual Studio and browser extension will live in a separate `cueline-devtools` repository.
+
+## Why Cueline
+
+- **Declarative tours:** content, targeting, conditions, media, and defaults live in Git-friendly configuration files.
+- **Small runtime:** `@cueline/core` has no heavy runtime dependencies and is checked against a 10 kB gzip budget.
+- **Multi-spotlight:** highlight several independent elements, morph between steps, and position the popover in free space.
+- **Safe rich text:** use micro-Markdown and inline UI tokens without raw HTML or `innerHTML`.
+- **Framework friendly:** use Vanilla JavaScript or React, with server-side rendering safe imports.
+- **Accessible by default:** keyboard navigation, focus management, screen-reader announcements, and reduced-motion support are built in.
+
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `@cueline/schema` | Zod schemas, TypeScript types, and `schema.json` for editor completion |
+| `@cueline/core` | Tour runtime, SVG mask, free-space positioning, text renderer, and Bridge v1 |
+| `@cueline/vite` | Build-time YAML/JSON compilation, validation, source diagnostics, and HMR |
+| `@cueline/react` | `CuelineProvider`, `CuelineTrigger`, and `useCueline()` |
+
+## Quick start
+
+Requirements: Node.js 20.19 or newer and a Vite-based application for build-time YAML imports.
+
+1. Install the packages:
+
+   ```sh
+   pnpm add @cueline/core
+   pnpm add -D @cueline/vite @cueline/schema
+   ```
+
+2. Register the Vite plugin:
+
+   ```ts
+   // vite.config.ts
+   import { cueline } from '@cueline/vite';
+   import { defineConfig } from 'vite';
+
+   export default defineConfig({ plugins: [cueline()] });
+   ```
+
+3. Create `welcome.cueline.yaml`:
+
+   ```yaml
+   # yaml-language-server: $schema=./node_modules/@cueline/schema/schema.json
+   id: welcome
+   version: 1
+   mode: tour
+   defaults:
+     placement: auto
+     padding: 6
+   steps:
+     - id: board
+       target: "[data-cueline='board']"
+       title: Your project board
+       body: |
+         Select a card to begin. Press {{kbd:→}} for the next step.
+     - id: create
+       target: "[data-cueline='create']"
+       title: Create an item
+       body: Use {{btn:Create item|primary}} when you are ready.
+   ```
+
+4. Start the tour:
+
+   ```ts
+   import { createCueline } from '@cueline/core';
+   import '@cueline/core/style.css';
+   import welcome from './welcome.cueline.yaml';
+
+   const cueline = createCueline({ locale: 'en' });
+   cueline.register(welcome);
+
+   document.querySelector('#start-tour')?.addEventListener('click', () => {
+     void cueline.start('welcome');
+   });
+   ```
+
+For JSON fetched from an API, parse the response as usual and pass the object to `register`. Build-time compilation keeps Zod and YAML out of the browser bundle.
+
+## React
+
+```tsx
+import { CuelineProvider, CuelineTrigger } from '@cueline/react';
+import '@cueline/core/style.css';
+import welcome from './welcome.cueline.yaml';
+
+export function App() {
+  return (
+    <CuelineProvider tours={[welcome]} options={{ locale: 'en' }}>
+      <CuelineTrigger tour="welcome">Start tour</CuelineTrigger>
+    </CuelineProvider>
+  );
+}
+```
+
+Inside the provider, `useCueline()` returns the engine instance. Call `start`, `next`, `previous`, `setContext`, or `notifyRouteChange` directly. Effects run only in the browser, so Next.js, Remix, and other server renderers can import the adapter safely.
+
+## Configuration
+
+Defaults cascade in this order: library defaults → engine options → tour defaults → step options.
+
+```ts
+const cueline = createCueline({
+  locale: 'ru',
+  labels: { skip: 'Не сейчас' },
+  defaults: { animation: 'morph', missingTarget: 'skip' },
+  resolveText: (value) => value.startsWith('$t:') ? i18n.t(value.slice(3)) : value,
+});
+```
+
+Use `targets` instead of `target` for a multi-spotlight step. Set `primary: true` on the target used for scrolling and preferred popover placement.
+
+```yaml
+- id: collaboration
+  targets:
+    - selector: "[data-cueline='chat']"
+      primary: true
+    - selector: "[data-cueline='members']"
+      padding: 8
+  when:
+    role: [host, captain]
+    viewport: desktop
+  title: Collaborate in real time
+  body: Open {{icon-of:[data-cueline='chat']}} and select {{el:[data-cueline='send']}}.
+```
+
+Different `when` keys use AND semantics; arrays within a key use OR semantics. Supply host values with `setContext({ role: 'host' })`. Cueline calculates the built-in `viewport` value automatically.
+
+For single-page applications, call `notifyRouteChange(location.pathname)` from the router. `waitForTargetMs` waits for late targets, while `missingTarget` selects `skip`, `center`, or `error` behavior. Active tours are not persisted across full page reloads. With `allowInteraction: true`, pointer input stays limited to the spotlighted targets and the popover; everything else remains blocked by the backdrop.
+
+## Inline text and security
+
+Supported micro-Markdown: paragraphs, line breaks, `**bold**`, `*emphasis*`, `` `code` ``, and `- ` list items.
+
+UI tokens:
+
+- `{{btn:Label}}` and `{{btn:Label|primary}}`
+- `{{kbd:Ctrl+Enter}}`
+- `{{badge:NEW}}`
+- `{{link:Rules|#rules}}` and `{{link:Open|action:openRules}}`
+- `{{icon:settings}}` from the host icon registry
+- `{{icon-of:selector}}` for a sanitized clone of a live SVG
+- `{{el:selector}}` for a style sample of a live element
+
+Raw HTML is rendered as text. Links and media accept only HTTP(S), root-relative paths, anchors, or registered actions where applicable. Cloned SVGs are limited to safe graphical elements and attributes; scripts, event handlers, external references, styles, and embedded documents are removed.
+
+## Persistence and updates
+
+By default, progress is stored in `localStorage`. Provide a synchronous or asynchronous `StorageAdapter` to use a backend instead.
+
+When a tour changes from version 1 to version 2, mark added steps with `since: 2` and start it with:
+
+```ts
+await cueline.start('welcome', { onlyNew: true });
+```
+
+Returning users see only the new steps. Completing the tour records the new version.
+
+Use `cueline.preview(config, stepIndex)` to try a configuration, including one that is not registered, without reading or writing stored progress. This is the entry point used by the Studio and browser extension through Bridge v1.
+
+## Styling and headless rendering
+
+Import `@cueline/core/style.css`. All classes use the `.cl-*` prefix, variables use `--cl-*`, and rules are scoped to `@layer cueline` so application styles and Tailwind utilities can override them. Set `theme: 'dark'`, `theme: 'light'`, or use the default automatic detection.
+
+For a custom card, pass `renderPopover` in the engine options. Cueline still owns targeting, scrolling, the spotlight mask, geometry, and step state while your renderer owns the popover content.
+
+## Development
+
+```sh
+pnpm install
+pnpm check
+pnpm --filter @cueline/playground dev
+```
+
+`pnpm check` runs TypeScript, Vitest, all builds, the core size limit, and dependency/DOM safety boundary checks. Tests cover free-space geometry, mobile docking, XSS payloads, SVG sanitization, SSR imports, and versioned `onlyNew` tours.
+
+The playground includes general and host-only YAML tours, multiple targets, nested scrolling, live SVG cloning, and element style sampling.
+
+## Roadmap
+
+The v0.1 scope is guided tours (`mode: tour`). Interactive Coach, Beacons, Vue, runtime YAML parsing, and the visual DevTools are planned separately. The core already exposes Bridge v1 for the upcoming Studio and browser extension.
+
+## License
+
+MIT
