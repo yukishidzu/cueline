@@ -51,7 +51,7 @@
     line-height: 1.55;
     outline: none;
     opacity: 1;
-    transition: opacity 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity var(--cl-reveal-duration, 80ms) cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .cl-popover.cl-leaving,
@@ -238,7 +238,6 @@
   }
 
   .cl-docked {
-    width: calc(100vw - 24px);
     border-radius: 14px;
   }
 

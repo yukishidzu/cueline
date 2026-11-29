@@ -74,12 +74,12 @@ describe('Cueline engine', () => {
     cueline.destroy();
   });
 
-  it('skips missing targets and evaluates host conditions', async () => {
+  it('skips missing targets and evaluates application conditions', async () => {
     target('two');
-    const cueline = createCueline({ context: { role: 'operative' } });
+    const cueline = createCueline({ context: { role: 'member' } });
     cueline.register(tour({
       steps: [
-        { id: 'hidden', target: '#two', when: { role: 'host' }, title: 'Hidden', body: '' },
+        { id: 'hidden', target: '#two', when: { role: 'admin' }, title: 'Hidden', body: '' },
         { id: 'missing', target: '#missing', title: 'Missing', body: '' },
         { id: 'two', target: '#two', title: 'Visible', body: '' },
       ],
@@ -87,6 +87,42 @@ describe('Cueline engine', () => {
     await cueline.start('welcome');
     expect(cueline.getState().stepIndex).toBe(2);
     expect(document.querySelector('.cl-title')?.textContent).toBe('Visible');
+    cueline.destroy();
+  });
+
+  it('waits for a target that mounts after the step starts', async () => {
+    const cueline = createCueline();
+    cueline.register(tour({
+      steps: [{ id: 'late', target: '#late', waitForTargetMs: 500, title: 'Late', body: '' }],
+    }));
+    const started = cueline.start('welcome');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    target('late');
+    expect(await started).toBe(true);
+    expect(cueline.getState()).toMatchObject({ isRunning: true, stepIndex: 0 });
+    expect(document.querySelector('.cl-title')?.textContent).toBe('Late');
+    cueline.destroy();
+  });
+
+  it('renders safe media with a resolved alt text', async () => {
+    target('one');
+    const cueline = createCueline({
+      resolveText: (value) => value.startsWith('$t:') ? 'Preview alt' : value,
+    });
+    cueline.register(tour({
+      steps: [{
+        id: 'media',
+        target: '#one',
+        title: 'Media',
+        body: '',
+        media: { type: 'image', src: '/preview.svg', alt: '$t:preview.alt', aspectRatio: '16/9' },
+      }],
+    }));
+    await cueline.start('welcome');
+    const image = document.querySelector('.cl-media') as HTMLImageElement;
+    expect(image.getAttribute('src')).toBe('/preview.svg');
+    expect(image.alt).toBe('Preview alt');
+    expect(image.style.aspectRatio).toBe('16 / 9');
     cueline.destroy();
   });
 

@@ -3,11 +3,11 @@ import type { Rect } from './geometry';
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
 export const animationDurations = {
-  leave: 90,
-  fade: 180,
-  morph: 300,
-  reveal: 120,
-  maxSettle: 900,
+  leave: 50,
+  fade: 120,
+  morph: 180,
+  reveal: 80,
+  maxSettle: 280,
 } as const;
 
 let overlayId = 0;

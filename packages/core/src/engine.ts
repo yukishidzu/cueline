@@ -285,9 +285,9 @@ class CuelineEngine implements Cueline {
   private async waitForGeometry(run: number, maxMs: number): Promise<void> {
     const started = performance.now();
     while (performance.now() - started < maxMs) {
-      await delay(32);
+      await delay(24);
       if (run !== this.run) return;
-      if (performance.now() - this.lastGeometryAt >= 72) return;
+      if (performance.now() - this.lastGeometryAt >= 40) return;
     }
   }
 
@@ -348,6 +348,7 @@ class CuelineEngine implements Cueline {
     popover.dataset.theme = this.resolveTheme();
     popover.lang = locale;
     popover.style.zIndex = String((this.options.zIndex ?? 9990) + 1);
+    popover.style.setProperty('--cl-reveal-duration', `${animationDurations.reveal}ms`);
     popover.tabIndex = -1;
     popover.setAttribute('role', 'dialog');
     popover.setAttribute('aria-modal', String(!this.settings.allowInteraction));
@@ -403,8 +404,11 @@ class CuelineEngine implements Cueline {
       media.className = 'cl-media';
       media.src = step.media.src;
       if (step.media.aspectRatio) media.style.aspectRatio = step.media.aspectRatio;
-      if (media instanceof HTMLImageElement) media.alt = step.media.alt ?? '';
-      else media.controls = step.media.controls ?? true;
+      if (media instanceof HTMLImageElement) {
+        media.alt = step.media.alt ? (this.options.resolveText?.(step.media.alt) ?? step.media.alt) : '';
+      } else {
+        media.controls = step.media.controls ?? true;
+      }
       popover.append(media);
     }
     const controls = document.createElement('div');
