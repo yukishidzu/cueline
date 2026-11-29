@@ -131,6 +131,24 @@ Use `targets` instead of `target` for a multi-spotlight step. Set `primary: true
 
 Different `when` keys use AND semantics; arrays within a key use OR semantics. Supply host values with `setContext({ role: 'host' })`. Cueline calculates the built-in `viewport` value automatically.
 
+### Localization
+
+Cueline ships two built-in locales: `en` and `ru`. They translate the tour controls, the step counter announcement, and the dialog `lang` attribute. A tour can declare its own `locale`, while engine options take precedence.
+
+```ts
+const cueline = createCueline({ locale: 'ru' });
+cueline.setLocale('en'); // switches labels immediately, including an active tour
+```
+
+Tour content stays in the host application's i18n layer. Prefix strings with `$t:` and pass `resolveText`; the playground shows a complete English/Russian setup where the language selector re-resolves an active tour without restarting it.
+
+```yaml
+steps:
+  - id: board
+    title: "$t:tour.board.title"
+    body: "$t:tour.board.body"
+```
+
 For single-page applications, call `notifyRouteChange(location.pathname)` from the router. `waitForTargetMs` waits for late targets, while `missingTarget` selects `skip`, `center`, or `error` behavior. Active tours are not persisted across full page reloads. With `allowInteraction: true`, pointer input stays limited to the spotlighted targets and the popover; everything else remains blocked by the backdrop.
 
 ## Inline text and security
@@ -168,6 +186,8 @@ Use `cueline.preview(config, stepIndex)` to try a configuration, including one t
 Import `@cueline/core/style.css`. All classes use the `.cl-*` prefix, variables use `--cl-*`, and rules are scoped to `@layer cueline` so application styles and Tailwind utilities can override them. Set `theme: 'dark'`, `theme: 'light'`, or use the default automatic detection.
 
 For a custom card, pass `renderPopover` in the engine options. Cueline still owns targeting, scrolling, the spotlight mask, geometry, and step state while your renderer owns the popover content.
+
+Step transitions are sequenced rather than swapped instantly. The previous popover fades out for 90 ms, the spotlight mask and smooth scroll settle while the new popover stays invisible, then the new popover fades in for 120 ms at its final position. `prefers-reduced-motion: reduce` and `animation: 'none'` skip the sequence.
 
 ## Development
 
