@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findPopoverPosition, fitDockPosition } from '../src/geometry';
+import { dockSide, findPopoverPosition } from '../src/geometry';
 
 const popover = { width: 240, height: 120 };
 const viewport = { width: 1280, height: 800 };
@@ -52,28 +52,22 @@ describe('findPopoverPosition', () => {
     expect(overlap({ x: result.x, y: result.y, ...popover }, target)).toBe(0);
   });
 
-  it('fits a docked sheet into the free space above wide targets', () => {
+  it('docks above wide targets when the larger free half is on top', () => {
     const targets = [
       { x: 24, y: 308.86, width: 271, height: 156 },
       { x: 307, y: 308.86, width: 271, height: 156 },
       { x: 590, y: 308.86, width: 271, height: 156 },
     ];
-    const fit = fitDockPosition(targets, { width: 900, height: 700 }, 315.48)!;
-    expect(fit.side).toBe('top');
-    expect(fit.y + fit.height).toBeLessThanOrEqual(308.86);
-    expect(overlap({ x: 270, y: fit.y, width: 360, height: fit.height }, targets[0]!)).toBe(0);
+    expect(dockSide(targets, { width: 900, height: 700 })).toBe('top');
   });
 
-  it('fits a full docked sheet above a mobile stack', () => {
+  it('docks above a mobile target stack', () => {
     const targets = [
       { x: 24, y: 347.38, width: 327, height: 156 },
       { x: 24, y: 515.38, width: 327, height: 136.5 },
       { x: 24, y: 663.88, width: 327, height: 136.5 },
     ];
-    const fit = fitDockPosition(targets, { width: 390, height: 844 }, 315.48)!;
-    expect(fit.side).toBe('top');
-    expect(fit.height).toBe(315.48);
-    expect(fit.y + fit.height).toBeLessThanOrEqual(347.38);
+    expect(dockSide(targets, { width: 390, height: 844 })).toBe('top');
   });
 
   it('docks the popover on narrow mobile screens', () => {

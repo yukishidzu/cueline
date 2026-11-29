@@ -6,7 +6,6 @@ export const animationDurations = {
   leave: 50,
   fade: 120,
   morph: 180,
-  reveal: 80,
   scrollMax: 700,
 } as const;
 
@@ -14,9 +13,9 @@ let overlayId = 0;
 
 export class SpotlightOverlay {
   readonly root: HTMLDivElement;
-  private readonly cutouts: SVGGElement;
-  private readonly rings: SVGGElement;
-  private rects: Rect[] = [];
+  private readonly _cutouts: SVGGElement;
+  private readonly _rings: SVGGElement;
+  private _rects: Rect[] = [];
 
   constructor(zIndex: number, allowInteraction: boolean, onBackdrop: () => void) {
     this.root = document.createElement('div');
@@ -33,16 +32,16 @@ export class SpotlightOverlay {
     background.setAttribute('width', '100%');
     background.setAttribute('height', '100%');
     background.setAttribute('fill', 'white');
-    this.cutouts = document.createElementNS(svgNamespace, 'g');
-    mask.append(background, this.cutouts);
+    this._cutouts = document.createElementNS(svgNamespace, 'g');
+    mask.append(background, this._cutouts);
     defs.append(mask);
     const backdrop = document.createElementNS(svgNamespace, 'rect');
     backdrop.setAttribute('class', 'cl-backdrop');
     backdrop.setAttribute('width', '100%');
     backdrop.setAttribute('height', '100%');
     backdrop.setAttribute('mask', `url(#${maskId})`);
-    this.rings = document.createElementNS(svgNamespace, 'g');
-    svg.append(defs, backdrop, this.rings);
+    this._rings = document.createElementNS(svgNamespace, 'g');
+    svg.append(defs, backdrop, this._rings);
     this.root.append(svg);
     this.root.style.pointerEvents = allowInteraction ? 'none' : 'auto';
     this.root.addEventListener('click', (event) => {
@@ -52,11 +51,11 @@ export class SpotlightOverlay {
   }
 
   getRects(): Rect[] {
-    return this.rects;
+    return this._rects;
   }
 
   render(rects: Rect[]): void {
-    this.rects = rects;
+    this._rects = rects;
     this.draw(rects);
   }
 
@@ -67,8 +66,8 @@ export class SpotlightOverlay {
   }
 
   private draw(rects: Rect[]): void {
-    this.cutouts.replaceChildren();
-    this.rings.replaceChildren();
+    this._cutouts.replaceChildren();
+    this._rings.replaceChildren();
     for (const rect of rects) {
       const cutout = document.createElementNS(svgNamespace, 'rect');
       cutout.setAttribute('x', String(rect.x));
@@ -82,8 +81,8 @@ export class SpotlightOverlay {
       for (const attribute of ['x', 'y', 'width', 'height', 'rx']) {
         ring.setAttribute(attribute, cutout.getAttribute(attribute) ?? '0');
       }
-      this.cutouts.append(cutout);
-      this.rings.append(ring);
+      this._cutouts.append(cutout);
+      this._rings.append(ring);
     }
   }
 

@@ -64,6 +64,15 @@
     transition: none;
   }
 
+  .cl-popover.cl-draggable {
+    cursor: grab;
+  }
+
+  .cl-popover.cl-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
   .cl-popover[data-theme="dark"] {
     --cl-surface: #282727;
     --cl-text: #eeeae6;

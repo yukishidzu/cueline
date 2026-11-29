@@ -1,6 +1,6 @@
 import type { StepDefaults, TourConfig, TourLabels, TourStep, TourTarget } from '@cueline/schema';
 import { getViewport, isStepEligible, matchesRoute } from './conditions';
-import { findPopoverPosition, fitDockPosition } from './geometry';
+import { dockSide, findPopoverPosition } from './geometry';
 import type { Rect } from './geometry';
 import { animationDurations, SpotlightOverlay } from './overlay';
 import { createLocalStorageAdapter } from './storage';
@@ -24,6 +24,10 @@ const libraryDefaults: Required<StepDefaults> = {
   missingTarget: 'skip',
   waitForTargetMs: 0,
   allowInteraction: false,
+  overlap: 'avoid',
+  draggable: false,
+  floating: false,
+  floatingPosition: 'top-right',
 };
 
 const dictionaries: Record<'en' | 'ru', Required<TourLabels>> = {
@@ -67,54 +71,55 @@ let popoverId = 0;
 
 class CuelineEngine implements Cueline {
   readonly options: CuelineOptions;
-  private readonly tours = new Map<string, TourConfig>();
-  private readonly listeners = new Set<(event: CuelineEvent) => void>();
-  private readonly storage: NonNullable<CuelineOptions['storage']>;
-  private context: CuelineContext;
-  private active: TourConfig | null = null;
-  private index = -1;
-  private onlyNewSince = 0;
-  private overlay: SpotlightOverlay | null = null;
-  private popover: HTMLElement | null = null;
-  private liveRegion: HTMLElement | null = null;
-  private targets: Element[] = [];
-  private targetConfigs: TourTarget[] = [];
-  private settings: Required<StepDefaults> = libraryDefaults;
-  private cleanupStep: Array<() => void> = [];
-  private previousFocus: HTMLElement | null = null;
-  private progress: TourProgress = { completedVersion: 0, seenStepIds: [] };
-  private previewing = false;
-  private locale: 'en' | 'ru' | undefined;
-  private transitioning = false;
-  private run = 0;
-  private frame = 0;
-  private keyboardCleanup: (() => void) | null = null;
-  private bridgeCleanup: (() => void) | null = null;
-  private destroyed = false;
+  private readonly _tours = new Map<string, TourConfig>();
+  private readonly _listeners = new Set<(event: CuelineEvent) => void>();
+  private readonly _storage: NonNullable<CuelineOptions['storage']>;
+  private _context: CuelineContext;
+  private _active: TourConfig | null = null;
+  private _index = -1;
+  private _onlyNewSince = 0;
+  private _overlay: SpotlightOverlay | null = null;
+  private _popover: HTMLElement | null = null;
+  private _liveRegion: HTMLElement | null = null;
+  private _targets: Element[] = [];
+  private _targetConfigs: TourTarget[] = [];
+  private _settings: Required<StepDefaults> = libraryDefaults;
+  private _cleanupStep: Array<() => void> = [];
+  private _previousFocus: HTMLElement | null = null;
+  private _progress: TourProgress = { completedVersion: 0, seenStepIds: [] };
+  private _previewing = false;
+  private _locale: 'en' | 'ru' | undefined;
+  private _transitioning = false;
+  private _dragPosition: { x: number; y: number } | null = null;
+  private _run = 0;
+  private _frame = 0;
+  private _keyboardCleanup: (() => void) | null = null;
+  private _bridgeCleanup: (() => void) | null = null;
+  private _destroyed = false;
 
   constructor(options: CuelineOptions = {}) {
     this.options = options;
-    this.locale = options.locale;
-    this.context = { ...options.context };
-    this.storage = options.storage ?? createLocalStorageAdapter();
+    this._locale = options.locale;
+    this._context = { ...options.context };
+    this._storage = options.storage ?? createLocalStorageAdapter();
     if (options.devtools && typeof window !== 'undefined') {
       void import('./devtools').then(({ installCuelineBridge }) => {
-        if (!this.destroyed) this.bridgeCleanup = installCuelineBridge(this);
+        if (!this._destroyed) this._bridgeCleanup = installCuelineBridge(this);
       });
     }
   }
 
   register(config: TourConfig | TourConfig[]): () => void {
     const configs = Array.isArray(config) ? config : [config];
-    for (const tour of configs) this.tours.set(tour.id, tour);
+    for (const tour of configs) this._tours.set(tour.id, tour);
     return () => {
-      for (const tour of configs) this.tours.delete(tour.id);
+      for (const tour of configs) this._tours.delete(tour.id);
     };
   }
 
   async start(tourId: string, options: StartOptions = {}): Promise<boolean> {
     if (typeof window === 'undefined') return false;
-    const tour = this.tours.get(tourId);
+    const tour = this._tours.get(tourId);
     if (!tour) {
       this.report(new Error(`Tour "${tourId}" is not registered.`));
       return false;
@@ -124,181 +129,182 @@ class CuelineEngine implements Cueline {
       this.report(new Error(`Mode "${tour.mode}" is reserved for a future release.`));
       return false;
     }
-    this.progress = await this.storage.get(tourId) ?? { completedVersion: 0, seenStepIds: [] };
-    this.onlyNewSince = options.onlyNew ? this.progress.completedVersion : 0;
-    if (options.onlyNew && this.progress.completedVersion >= tour.version) return false;
+    this._progress = await this._storage.get(tourId) ?? { completedVersion: 0, seenStepIds: [] };
+    this._onlyNewSince = options.onlyNew ? this._progress.completedVersion : 0;
+    if (options.onlyNew && this._progress.completedVersion >= tour.version) return false;
     return this.begin(tour, options.stepIndex ?? 0, false);
   }
 
   async preview(config: TourConfig, stepIndex = 0): Promise<boolean> {
     if (typeof window === 'undefined') return false;
-    this.onlyNewSince = 0;
-    this.progress = { completedVersion: 0, seenStepIds: [] };
+    this._onlyNewSince = 0;
+    this._progress = { completedVersion: 0, seenStepIds: [] };
     return this.begin(config, stepIndex, true);
   }
 
   private async begin(tour: TourConfig, stepIndex: number, previewing: boolean): Promise<boolean> {
     this.stop();
-    this.destroyed = false;
-    this.previewing = previewing;
-    this.active = tour;
-    this.index = -1;
-    this.run++;
-    this.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this._destroyed = false;
+    this._previewing = previewing;
+    this._active = tour;
+    this._index = -1;
+    this._run++;
+    this._previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.emit({ type: 'start', tourId: tour.id });
     this.bindKeyboard();
     await this.show(stepIndex);
-    return this.active?.id === tour.id;
+    return this._active?.id === tour.id;
   }
 
   async next(): Promise<void> {
-    if (!this.active) return;
-    const next = this.findEligible(this.index + 1, 1);
+    if (!this._active) return;
+    const next = this.findEligible(this._index + 1, 1);
     if (next < 0) await this.complete();
     else await this.show(next);
   }
 
   async previous(): Promise<void> {
-    if (!this.active) return;
-    const previous = this.findEligible(this.index - 1, -1);
+    if (!this._active) return;
+    const previous = this.findEligible(this._index - 1, -1);
     if (previous >= 0) await this.show(previous);
   }
 
   async goToStep(stepIndex: number): Promise<void> {
-    if (!this.active || !Number.isInteger(stepIndex)) return;
-    await this.show(Math.max(0, Math.min(stepIndex, this.active.steps.length - 1)));
+    if (!this._active || !Number.isInteger(stepIndex)) return;
+    await this.show(Math.max(0, Math.min(stepIndex, this._active.steps.length - 1)));
   }
 
   async skip(): Promise<void> {
-    if (!this.active) return;
-    if (!this.previewing) {
-      this.progress = { ...this.progress, dismissedAt: Date.now() };
-      await this.storage.set(this.active.id, this.progress);
+    if (!this._active) return;
+    if (!this._previewing) {
+      this._progress = { ...this._progress, dismissedAt: Date.now() };
+      await this._storage.set(this._active.id, this._progress);
     }
     this.finish('skip');
   }
 
   stop(): void {
-    if (!this.active) return;
-    const tourId = this.active.id;
+    if (!this._active) return;
+    const tourId = this._active.id;
     this.finish('stop');
   }
 
   private async complete(): Promise<void> {
-    if (!this.active) return;
-    const tour = this.active;
-    if (!this.previewing) {
-      this.progress = { ...this.progress, completedVersion: Math.max(this.progress.completedVersion, tour.version) };
-      await this.storage.set(tour.id, this.progress);
+    if (!this._active) return;
+    const tour = this._active;
+    if (!this._previewing) {
+      this._progress = { ...this._progress, completedVersion: Math.max(this._progress.completedVersion, tour.version) };
+      await this._storage.set(tour.id, this._progress);
     }
     this.finish('complete');
   }
 
   private finish(type: 'complete' | 'skip' | 'stop'): void {
-    const tourId = this.active?.id;
+    const tourId = this._active?.id;
     if (!tourId) return;
-    this.run++;
+    this._run++;
     this.clearStep();
-    this.overlay?.destroy();
-    this.overlay = null;
-    this.liveRegion?.remove();
-    this.liveRegion = null;
-    this.keyboardCleanup?.();
-    this.keyboardCleanup = null;
-    this.active = null;
-    this.index = -1;
-    this.previewing = false;
-    this.transitioning = false;
-    if (this.previousFocus?.isConnected) this.previousFocus.focus();
-    this.previousFocus = null;
+    this._overlay?.destroy();
+    this._overlay = null;
+    this._liveRegion?.remove();
+    this._liveRegion = null;
+    this._keyboardCleanup?.();
+    this._keyboardCleanup = null;
+    this._active = null;
+    this._index = -1;
+    this._previewing = false;
+    this._transitioning = false;
+    if (this._previousFocus?.isConnected) this._previousFocus.focus();
+    this._previousFocus = null;
     this.emit({ type, tourId });
   }
 
   private findEligible(start: number, direction: 1 | -1): number {
-    if (!this.active) return -1;
+    if (!this._active) return -1;
     const viewport = getViewport(window.innerWidth);
-    for (let index = start; index >= 0 && index < this.active.steps.length; index += direction) {
-      if (isStepEligible(this.active.steps[index]!, this.context, viewport, this.onlyNewSince)) return index;
+    for (let index = start; index >= 0 && index < this._active.steps.length; index += direction) {
+      if (isStepEligible(this._active.steps[index]!, this._context, viewport, this._onlyNewSince)) return index;
     }
     return -1;
   }
 
   private async show(requestedIndex: number, animate = true): Promise<void> {
-    const tour = this.active;
+    const tour = this._active;
     if (!tour) return;
     const index = this.findEligible(requestedIndex, 1);
     if (index < 0) {
       await this.complete();
       return;
     }
-    const run = ++this.run;
+    const run = ++this._run;
     const step = tour.steps[index]!;
-    this.settings = {
+    this._settings = {
       ...libraryDefaults,
       ...this.options.defaults,
       ...tour.defaults,
       ...Object.fromEntries(Object.entries(step).filter(([key]) => key in libraryDefaults)),
     } as Required<StepDefaults>;
     const reduced = reducedMotion();
-    const animateSequence = animate && this.settings.animation !== 'none' && !reduced;
-    const hadPopover = Boolean(this.popover);
-    this.transitioning = animateSequence;
-    if (hadPopover && animateSequence && this.popover) {
-      this.popover.classList.add('cl-leaving');
+    const animateSequence = animate && this._settings.animation !== 'none' && !reduced;
+    const hadPopover = Boolean(this._popover);
+    this._dragPosition = null;
+    this._transitioning = animateSequence;
+    if (hadPopover && animateSequence && this._popover) {
+      this._popover.classList.add('cl-leaving');
       await delay(animationDurations.leave);
-      if (run !== this.run || !this.active) return;
+      if (run !== this._run || !this._active) return;
     }
     this.clearStep();
-    this.index = index;
+    this._index = index;
     const configs: TourTarget[] = step.targets ?? (step.target ? [{ selector: step.target, primary: true }] : []);
-    const targets = await this.resolveTargets(configs, this.settings.waitForTargetMs);
-    if (run !== this.run || !this.active) return;
+    const targets = await this.resolveTargets(configs, this._settings.waitForTargetMs);
+    if (run !== this._run || !this._active) return;
     if (configs.length && !targets) {
       this.warn(`Step "${step.id}" has a missing target.`);
-      if (this.settings.missingTarget === 'skip') {
+      if (this._settings.missingTarget === 'skip') {
         await this.show(index + 1);
         return;
       }
-      if (this.settings.missingTarget === 'error') {
+      if (this._settings.missingTarget === 'error') {
         this.report(new Error(`Tour "${tour.id}", step "${step.id}": target not found.`));
         this.stop();
         return;
       }
     }
-    this.targets = targets ?? [];
-    this.targetConfigs = targets ? configs : [];
-    const primaryIndex = Math.max(0, this.targetConfigs.findIndex((target) => target.primary));
-    const primary = this.targets[primaryIndex];
-    if (!this.overlay) {
-      this.overlay = new SpotlightOverlay(this.options.zIndex ?? 9990, this.settings.allowInteraction, () => {
-        if (this.settings.backdropClick === 'close') void this.skip();
+    this._targets = targets ?? [];
+    this._targetConfigs = targets ? configs : [];
+    const primaryIndex = Math.max(0, this._targetConfigs.findIndex((target) => target.primary));
+    const primary = this._targets[primaryIndex];
+    if (!this._overlay) {
+      this._overlay = new SpotlightOverlay(this.options.zIndex ?? 9990, this._settings.allowInteraction, () => {
+        if (this._settings.backdropClick === 'close') void this.skip();
       });
     }
-    this.overlay.root.style.pointerEvents = this.settings.allowInteraction ? 'none' : 'auto';
-    await this.runVisualTransition(primary, this.settings.animation, animateSequence, run);
-    if (run !== this.run || !this.active) return;
+    this._overlay.root.style.pointerEvents = this._settings.allowInteraction ? 'none' : 'auto';
+    await this.runVisualTransition(primary, this._settings.animation, animateSequence, run);
+    if (run !== this._run || !this._active) return;
     const title = this.renderPopover(step, index, true);
-    this.transitioning = animateSequence && Boolean(this.popover);
+    this._transitioning = animateSequence && Boolean(this._popover);
     this.bindInteractionGuard();
     await this.fitPopover(run, animateSequence);
-    if (run !== this.run || !this.active) return;
+    if (run !== this._run || !this._active) return;
     this.trackGeometry();
     this.updateGeometry();
-    if (!this.previewing) {
-      this.progress = { ...this.progress, seenStepIds: [...new Set([...this.progress.seenStepIds, step.id])] };
-      await this.storage.set(tour.id, this.progress);
+    if (!this._previewing) {
+      this._progress = { ...this._progress, seenStepIds: [...new Set([...this._progress.seenStepIds, step.id])] };
+      await this._storage.set(tour.id, this._progress);
     }
-    if (this.popover) {
+    if (this._popover) {
       if (animateSequence) {
         await this.nextFrame();
-        if (run !== this.run || !this.active || !this.popover) return;
+        if (run !== this._run || !this._active || !this._popover) return;
       } else {
-        this.popover.classList.add('cl-instant');
+        this._popover.classList.add('cl-instant');
       }
-      this.popover.classList.remove('cl-awaiting-reveal');
-      this.popover.focus({ preventScroll: true });
+      this._popover.classList.remove('cl-awaiting-reveal');
+      this._popover.focus({ preventScroll: true });
     }
-    this.transitioning = false;
+    this._transitioning = false;
     this.announce(tour, index, title);
     this.emit({ type: 'step', tourId: tour.id, step, stepIndex: index });
   }
@@ -309,10 +315,14 @@ class CuelineEngine implements Cueline {
     animated: boolean,
     run: number,
   ): Promise<void> {
-    const overlay = this.overlay;
+    const overlay = this._overlay;
     if (!overlay) return;
     if (!animated) {
-      if (primary) primary.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'center' });
+      if (primary) {
+        primary.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'center' });
+        const delta = this.targetFitDelta();
+        if (delta) window.scrollBy({ top: delta, behavior: 'auto' });
+      }
       overlay.render(this.measureTargets());
       return;
     }
@@ -338,7 +348,7 @@ class CuelineEngine implements Cueline {
     const fading = animation === 'fade' && animated ? overlay.fadeIn() : Promise.resolve();
     await new Promise<void>((resolve) => {
       const tick = () => {
-        if (run !== this.run) {
+        if (run !== this._run) {
           resolve();
           return;
         }
@@ -363,39 +373,55 @@ class CuelineEngine implements Cueline {
 
   private watchScroll(run: number): Promise<void> {
     return new Promise((resolve) => {
-      let last = performance.now();
+      let quiet = 0;
+      let maximum = 0;
       let settled = false;
-      let interval = 0;
-      let timeout = 0;
-      const onScroll = () => {
-        last = performance.now();
-      };
-      const onScrollEnd = () => finish();
-      function cleanup() {
-        window.clearInterval(interval);
-        window.clearTimeout(timeout);
-        window.removeEventListener('scroll', onScroll, true);
-        document.removeEventListener('scrollend', onScrollEnd, true);
-      }
-      function finish() {
+      const finish = () => {
         if (settled) return;
         settled = true;
-        cleanup();
+        window.clearTimeout(quiet);
+        window.clearTimeout(maximum);
+        window.removeEventListener('scroll', onScroll, true);
+        document.removeEventListener('scrollend', finish, true);
         resolve();
-      }
-      interval = window.setInterval(() => {
-        if (run !== this.run || performance.now() - last >= 48) finish();
-      }, 24);
-      timeout = window.setTimeout(finish, animationDurations.scrollMax);
+      };
+      const onScroll = () => {
+        if (run !== this._run) return finish();
+        window.clearTimeout(quiet);
+        quiet = window.setTimeout(finish, 48);
+      };
+      maximum = window.setTimeout(finish, animationDurations.scrollMax);
+      quiet = window.setTimeout(finish, 48);
       window.addEventListener('scroll', onScroll, true);
-      document.addEventListener('scrollend', onScrollEnd, true);
+      document.addEventListener('scrollend', finish, true);
     });
   }
 
-  private scrollAndWait(primary: Element, run: number): Promise<void> {
-    const scrolling = this.watchScroll(run);
+  private async scrollAndWait(primary: Element, run: number): Promise<void> {
+    const first = this.watchScroll(run);
     primary.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-    return scrolling;
+    await first;
+    if (run !== this._run) return;
+    const delta = this.targetFitDelta();
+    if (!delta) return;
+    const second = this.watchScroll(run);
+    window.scrollBy({ top: delta, behavior: 'smooth' });
+    await second;
+  }
+
+  private targetFitDelta(): number {
+    const rects = this.measureTargets();
+    if (!rects.length) return 0;
+    const margin = 12;
+    const viewport = window.innerHeight;
+    const top = Math.min(...rects.map((rect) => rect.y));
+    const bottom = Math.max(...rects.map((rect) => rect.y + rect.height));
+    let delta = 0;
+    if (bottom > viewport - margin) delta = bottom - (viewport - margin);
+    if (top - delta < margin) delta = top - margin;
+    const maximum = Math.max(0, document.documentElement.scrollHeight - viewport);
+    const current = window.scrollY;
+    return Math.max(0, Math.min(maximum, current + delta)) - current;
   }
 
   private followScroll(scrolling: Promise<void>, run: number): Promise<void> {
@@ -405,11 +431,11 @@ class CuelineEngine implements Cueline {
     });
     return new Promise((resolve) => {
       const tick = () => {
-        if (run !== this.run) {
+        if (run !== this._run) {
           resolve();
           return;
         }
-        this.overlay?.render(this.measureTargets());
+        this._overlay?.render(this.measureTargets());
         if (done) {
           resolve();
           return;
@@ -422,39 +448,41 @@ class CuelineEngine implements Cueline {
 
   private fitScrollDelta(rects: Rect[], naturalHeight: number): number {
     if (!rects.length) return 0;
-    const placement = this.settings.placement;
+    const placement = this._settings.placement;
     if (placement === 'left' || placement === 'right' || placement === 'center') return 0;
     const viewport = window.innerHeight;
+    const margin = 12;
     const top = Math.min(...rects.map((rect) => rect.y));
     const bottom = Math.max(...rects.map((rect) => rect.y + rect.height));
-    const needed = naturalHeight + 26;
+    // Anchor visibility has priority: never scroll it partially off screen.
+    if (bottom - top > viewport - margin * 2) return 0;
+    const needed = Math.ceil(naturalHeight) + 27;
     const maximum = Math.max(0, document.documentElement.scrollHeight - viewport);
     const current = window.scrollY;
-    const side = (candidate: 'top' | 'bottom') => {
-      const raw = candidate === 'top'
-        ? Math.min(0, top - needed)
-        : Math.max(0, bottom - (viewport - needed));
-      const target = Math.max(0, Math.min(maximum, current + raw));
-      const delta = target - current;
-      const space = candidate === 'top' ? top - delta : viewport - (bottom - delta);
-      return { delta, fits: space >= needed };
-    };
-    if (placement === 'top' || placement === 'bottom') return side(placement).delta;
-    const candidates = [side('top'), side('bottom')];
-    const fitting = candidates.filter((candidate) => candidate.fits).sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta));
-    if (fitting.length) return fitting[0]!.delta;
-    return Math.abs(candidates[0]!.delta) <= Math.abs(candidates[1]!.delta) ? candidates[0]!.delta : candidates[1]!.delta;
+    const allowedLow = bottom - (viewport - margin);
+    const allowedHigh = top - margin;
+    const sides: Array<'top' | 'bottom'> = placement === 'top'
+      ? ['top']
+      : placement === 'bottom' ? ['bottom'] : ['top', 'bottom'];
+    const fitting = sides.map((candidate) => {
+      const raw = candidate === 'top' ? top - needed : bottom - (viewport - needed);
+      const delta = Math.max(0, Math.min(maximum, current + raw)) - current;
+      const bounded = Math.max(0, Math.min(maximum, current + Math.max(allowedLow, Math.min(allowedHigh, delta)))) - current;
+      const space = candidate === 'top' ? top - bounded : viewport - (bottom - bounded);
+      return { delta: bounded, fits: space >= needed };
+    }).filter((candidate) => candidate.fits).sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta));
+    return fitting[0]?.delta ?? 0;
   }
 
   private async fitPopover(run: number, animated: boolean): Promise<void> {
-    if (!this.popover) return;
-    this.popover.style.maxHeight = '';
-    const naturalHeight = this.popover.offsetHeight || 180;
+    if (!this._popover || this._settings.floating || this._settings.overlap === 'allow') return;
+    this._popover.style.maxHeight = '';
+    const naturalHeight = this._popover.offsetHeight || 180;
     const delta = this.fitScrollDelta(this.measureTargets(), naturalHeight);
     if (!delta) return;
     if (!animated) {
       window.scrollBy({ top: delta, behavior: 'auto' });
-      this.overlay?.render(this.measureTargets());
+      this._overlay?.render(this.measureTargets());
       return;
     }
     const scrolling = this.watchScroll(run);
@@ -495,7 +523,7 @@ class CuelineEngine implements Cueline {
   }
 
   private localeFor(tour?: TourConfig): 'en' | 'ru' {
-    return this.locale ?? tour?.locale ?? 'en';
+    return this._locale ?? tour?.locale ?? 'en';
   }
 
   private labels(tour: TourConfig): Required<TourLabels> {
@@ -503,7 +531,7 @@ class CuelineEngine implements Cueline {
   }
 
   private renderPopover(step: TourStep, index: number, hidden: boolean): string {
-    const tour = this.active!;
+    const tour = this._active!;
     const title = this.options.resolveText?.(step.title) ?? step.title;
     const body = this.options.resolveText?.(step.body) ?? step.body;
     const labels = this.labels(tour);
@@ -518,31 +546,58 @@ class CuelineEngine implements Cueline {
       popover = this.defaultPopover(step, title, body, labels, index);
     }
     if (!popover) return title;
-    this.popover = popover;
+    this._popover = popover;
     popover.classList.add('cl-popover');
     popover.dataset.theme = this.resolveTheme();
     popover.lang = locale;
     popover.style.zIndex = String((this.options.zIndex ?? 9990) + 1);
-    popover.style.setProperty('--cl-reveal-duration', `${animationDurations.reveal}ms`);
     popover.tabIndex = -1;
     popover.setAttribute('role', 'dialog');
-    popover.setAttribute('aria-modal', String(!this.settings.allowInteraction));
+    popover.setAttribute('aria-modal', String(!this._settings.allowInteraction));
     if (hidden) popover.classList.add('cl-awaiting-reveal');
     document.body.append(popover);
+    if (this._settings.draggable) this.bindDrag(popover);
     if (!hidden) popover.focus({ preventScroll: true });
     return title;
   }
 
+  private bindDrag(popover: HTMLElement): void {
+    popover.classList.add('cl-draggable');
+    popover.onpointerdown = (event) => {
+      if (event.button || (event.target instanceof Element && event.target.closest('button,a,input,textarea,select,[contenteditable="true"]'))) return;
+      const box = popover.getBoundingClientRect();
+      const offsetX = event.clientX - box.left;
+      const offsetY = event.clientY - box.top;
+      const onMove = (moveEvent: PointerEvent) => {
+        const x = Math.max(4, Math.min(window.innerWidth - box.width - 4, moveEvent.clientX - offsetX));
+        const y = Math.max(4, Math.min(window.innerHeight - box.height - 4, moveEvent.clientY - offsetY));
+        this._dragPosition = { x, y };
+        popover.style.left = `${x}px`;
+        popover.style.top = `${y}px`;
+        popover.dataset.placement = 'dragged';
+      };
+      const onUp = () => {
+        popover.classList.remove('cl-dragging');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      popover.classList.add('cl-dragging');
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      event.preventDefault();
+    };
+  }
+
   private announce(tour: TourConfig, index: number, title: string): void {
-    if (!this.liveRegion) {
-      this.liveRegion = document.createElement('div');
-      this.liveRegion.className = 'cl-sr-only';
-      this.liveRegion.setAttribute('aria-live', 'polite');
-      this.liveRegion.setAttribute('aria-atomic', 'true');
-      document.body.append(this.liveRegion);
+    if (!this._liveRegion) {
+      this._liveRegion = document.createElement('div');
+      this._liveRegion.className = 'cl-sr-only';
+      this._liveRegion.setAttribute('aria-live', 'polite');
+      this._liveRegion.setAttribute('aria-atomic', 'true');
+      document.body.append(this._liveRegion);
     }
-    this.liveRegion.lang = this.localeFor(tour);
-    this.liveRegion.textContent = announcements[this.localeFor(tour)](index + 1, tour.steps.length, title);
+    this._liveRegion.lang = this.localeFor(tour);
+    this._liveRegion.textContent = announcements[this.localeFor(tour)](index + 1, tour.steps.length, title);
   }
 
   private defaultPopover(
@@ -556,7 +611,7 @@ class CuelineEngine implements Cueline {
     const id = `cl-popover-${++popoverId}`;
     const counter = document.createElement('span');
     counter.className = 'cl-counter';
-    counter.textContent = `${index + 1} / ${this.active!.steps.length}`;
+    counter.textContent = `${index + 1} / ${this._active!.steps.length}`;
     popover.append(counter);
     if (title) {
       const heading = document.createElement('h2');
@@ -616,19 +671,19 @@ class CuelineEngine implements Cueline {
   }
 
   private bindInteractionGuard(): void {
-    if (!this.settings.allowInteraction) return;
+    if (!this._settings.allowInteraction) return;
     const guard = (event: Event) => {
       const node = event.target;
       if (!(node instanceof Node)) return;
-      if (this.popover?.contains(node)) return;
-      if (this.targets.some((target) => target === node || target.contains(node))) return;
+      if (this._popover?.contains(node)) return;
+      if (this._targets.some((target) => target === node || target.contains(node))) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (event.type === 'pointerdown' && this.settings.backdropClick === 'close') void this.skip();
+      if (event.type === 'pointerdown' && this._settings.backdropClick === 'close') void this.skip();
     };
     document.addEventListener('pointerdown', guard, true);
     document.addEventListener('click', guard, true);
-    this.cleanupStep.push(() => {
+    this._cleanupStep.push(() => {
       document.removeEventListener('pointerdown', guard, true);
       document.removeEventListener('click', guard, true);
     });
@@ -636,18 +691,18 @@ class CuelineEngine implements Cueline {
 
   private trackGeometry(): void {
     const schedule = () => {
-      cancelAnimationFrame(this.frame);
-      this.frame = requestAnimationFrame(() => this.updateGeometry());
+      cancelAnimationFrame(this._frame);
+      this._frame = requestAnimationFrame(() => this.updateGeometry());
     };
     if (typeof ResizeObserver !== 'undefined') {
       const resize = new ResizeObserver(schedule);
-      for (const target of this.targets) resize.observe(target);
-      if (this.popover) resize.observe(this.popover);
-      this.cleanupStep.push(() => resize.disconnect());
+      for (const target of this._targets) resize.observe(target);
+      if (this._popover) resize.observe(this._popover);
+      this._cleanupStep.push(() => resize.disconnect());
     }
     const mutation = new MutationObserver((records) => {
-      const popover = this.popover;
-      const overlay = this.overlay?.root;
+      const popover = this._popover;
+      const overlay = this._overlay?.root;
       const engineMutation = (target: Node) =>
         Boolean(popover?.contains(target) || overlay?.contains(target));
       if (records.every((record) => engineMutation(record.target))) return;
@@ -656,20 +711,20 @@ class CuelineEngine implements Cueline {
     mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
     window.addEventListener('resize', schedule, { passive: true });
     window.addEventListener('scroll', schedule, { capture: true, passive: true });
-    this.cleanupStep.push(() => {
+    this._cleanupStep.push(() => {
       mutation.disconnect();
       window.removeEventListener('resize', schedule);
       window.removeEventListener('scroll', schedule, true);
-      cancelAnimationFrame(this.frame);
+      cancelAnimationFrame(this._frame);
     });
   }
 
   private measureTargets(): Rect[] {
-    return this.targets.map((target, index) => {
+    return this._targets.map((target, index) => {
       const bounds = target.getBoundingClientRect();
-      const config = this.targetConfigs[index];
-      const padding = config?.padding ?? this.settings.padding;
-      const radius = config?.radius ?? this.settings.radius;
+      const config = this._targetConfigs[index];
+      const padding = config?.padding ?? this._settings.padding;
+      const radius = config?.radius ?? this._settings.radius;
       return {
         x: bounds.x - padding,
         y: bounds.y - padding,
@@ -681,38 +736,57 @@ class CuelineEngine implements Cueline {
   }
 
   private updateGeometry(): void {
-    if (!this.popover || !this.active) return;
-    this.popover.style.maxHeight = '';
+    if (!this._popover || !this._active) return;
+    this._popover.style.maxHeight = '';
     const rects = this.measureTargets();
-    this.overlay?.render(rects);
-    const primaryIndex = Math.max(0, this.targetConfigs.findIndex((target) => target.primary));
+    this._overlay?.render(rects);
+    const width = this._popover.offsetWidth || 360;
+    const height = this._popover.offsetHeight || 180;
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    if (this._dragPosition) {
+      const x = Math.max(4, Math.min(viewport.width - width - 4, this._dragPosition.x));
+      const y = Math.max(4, Math.min(viewport.height - height - 4, this._dragPosition.y));
+      this._popover.classList.remove('cl-docked');
+      this._popover.style.left = `${x}px`;
+      this._popover.style.top = `${y}px`;
+      this._popover.dataset.placement = 'dragged';
+      delete this._popover.dataset.dockSide;
+      return;
+    }
+    if (this._settings.floating) {
+      const slot = this._settings.floatingPosition ?? 'top-right';
+      const x = slot.endsWith('left') ? 12 : slot.endsWith('right') ? viewport.width - width - 12 : (viewport.width - width) / 2;
+      const y = slot.startsWith('top') ? 12 : slot.startsWith('bottom') ? viewport.height - height - 12 : (viewport.height - height) / 2;
+      this._popover.classList.remove('cl-docked');
+      this._popover.dataset.floating = 'true';
+      this._popover.style.left = `${x}px`;
+      this._popover.style.top = `${y}px`;
+      this._popover.dataset.placement = 'fixed';
+      delete this._popover.dataset.dockSide;
+      return;
+    }
+    delete this._popover.dataset.floating;
+    const primaryIndex = Math.max(0, this._targetConfigs.findIndex((target) => target.primary));
     const position = findPopoverPosition({
       targets: rects,
       primaryIndex,
-      viewport: { width: window.innerWidth, height: window.innerHeight },
-      popover: { width: this.popover.offsetWidth || 360, height: this.popover.offsetHeight || 180 },
-      placement: this.settings.placement,
-      previous: { x: Number.parseFloat(this.popover.style.left) || 0, y: Number.parseFloat(this.popover.style.top) || 0 },
+      viewport,
+      popover: { width, height },
+      placement: this._settings.placement,
+      previous: { x: Number.parseFloat(this._popover.style.left) || 0, y: Number.parseFloat(this._popover.style.top) || 0 },
     });
     if (position.docked) {
-      const naturalHeight = this.popover.offsetHeight || 180;
-      const fit = fitDockPosition(rects, { width: window.innerWidth, height: window.innerHeight }, naturalHeight);
-      if (fit) {
-        this.popover.style.maxHeight = fit.height < naturalHeight ? `${fit.height}px` : '';
-        this.popover.dataset.dockSide = fit.side;
-        position.y = fit.y;
-      } else {
-        this.popover.style.maxHeight = '';
-        this.popover.dataset.dockSide = 'bottom';
-      }
+      const side = dockSide(rects, viewport);
+      this._popover.dataset.dockSide = side ?? 'bottom';
+      if (side) position.y = side === 'top' ? 12 : viewport.height - height - 12;
     } else {
-      this.popover.style.maxHeight = '';
-      delete this.popover.dataset.dockSide;
+      delete this._popover.dataset.dockSide;
     }
-    this.popover.classList.toggle('cl-docked', position.docked);
-    this.popover.style.left = `${position.x}px`;
-    this.popover.style.top = `${position.y}px`;
-    this.popover.dataset.placement = position.placement;
+    this._popover.style.maxHeight = '';
+    this._popover.classList.toggle('cl-docked', position.docked);
+    this._popover.style.left = `${position.x}px`;
+    this._popover.style.top = `${position.y}px`;
+    this._popover.dataset.placement = position.placement;
   }
 
   private bindKeyboard(): void {
@@ -720,7 +794,7 @@ class CuelineEngine implements Cueline {
       if (event.key === 'Escape') {
         event.preventDefault();
         void this.skip();
-      } else if (this.transitioning) {
+      } else if (this._transitioning) {
         if (event.key === 'Tab' || event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
           event.preventDefault();
         }
@@ -728,22 +802,22 @@ class CuelineEngine implements Cueline {
         void this.next();
       } else if (!editable(document.activeElement) && event.key === 'ArrowLeft') {
         void this.previous();
-      } else if (event.key === 'Tab' && !this.settings.allowInteraction && this.popover) {
-        const focusable = Array.from(this.popover.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]'));
+      } else if (event.key === 'Tab' && !this._settings.allowInteraction && this._popover) {
+        const focusable = Array.from(this._popover.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]'));
         if (!focusable.length) {
           event.preventDefault();
-          this.popover.focus();
-        } else if (event.shiftKey && (document.activeElement === focusable[0] || document.activeElement === this.popover)) {
+          this._popover.focus();
+        } else if (event.shiftKey && (document.activeElement === focusable[0] || document.activeElement === this._popover)) {
           event.preventDefault();
           focusable.at(-1)?.focus();
-        } else if (!event.shiftKey && (document.activeElement === this.popover || document.activeElement === focusable.at(-1))) {
+        } else if (!event.shiftKey && (document.activeElement === this._popover || document.activeElement === focusable.at(-1))) {
           event.preventDefault();
           focusable[0]?.focus();
         }
       }
     };
     document.addEventListener('keydown', listener);
-    this.keyboardCleanup = () => document.removeEventListener('keydown', listener);
+    this._keyboardCleanup = () => document.removeEventListener('keydown', listener);
   }
 
   private resolveTheme(): 'light' | 'dark' {
@@ -768,47 +842,47 @@ class CuelineEngine implements Cueline {
   }
 
   setLocale(locale: 'en' | 'ru'): void {
-    if (this.locale === locale) return;
-    this.locale = locale;
-    if (this.active && this.index >= 0) void this.show(this.index, false);
+    if (this._locale === locale) return;
+    this._locale = locale;
+    if (this._active && this._index >= 0) void this.show(this._index, false);
   }
 
   setContext(context: Partial<CuelineContext>): void {
-    const next = { ...this.context };
+    const next = { ...this._context };
     for (const [key, value] of Object.entries(context)) {
       if (value !== undefined) next[key] = value;
     }
-    this.context = next;
+    this._context = next;
   }
 
   getContext(): CuelineContext {
-    return { ...this.context };
+    return { ...this._context };
   }
 
   getState(): CuelineState {
-    return { activeTourId: this.active?.id ?? null, stepIndex: this.index, isRunning: Boolean(this.active) };
+    return { activeTourId: this._active?.id ?? null, stepIndex: this._index, isRunning: Boolean(this._active) };
   }
 
   getRegisteredTours(): TourConfig[] {
-    return [...this.tours.values()];
+    return [...this._tours.values()];
   }
 
   notifyRouteChange(path: string): void {
-    if (this.active && !matchesRoute(this.active.route, path)) this.stop();
+    if (this._active && !matchesRoute(this._active.route, path)) this.stop();
   }
 
   on(listener: (event: CuelineEvent) => void): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    this._listeners.add(listener);
+    return () => this._listeners.delete(listener);
   }
 
   private emit(event: CuelineEvent): void {
-    for (const listener of this.listeners) listener(event);
+    for (const listener of this._listeners) listener(event);
   }
 
   private report(error: Error): void {
     this.options.onError?.(error);
-    this.emit({ type: 'error', tourId: this.active?.id ?? null, error });
+    this.emit({ type: 'error', tourId: this._active?.id ?? null, error });
   }
 
   private warn(message: string): void {
@@ -816,21 +890,21 @@ class CuelineEngine implements Cueline {
   }
 
   private clearStep(): void {
-    for (const cleanup of this.cleanupStep) cleanup();
-    this.cleanupStep = [];
-    this.popover?.remove();
-    this.popover = null;
-    this.targets = [];
-    this.targetConfigs = [];
+    for (const cleanup of this._cleanupStep) cleanup();
+    this._cleanupStep = [];
+    this._popover?.remove();
+    this._popover = null;
+    this._targets = [];
+    this._targetConfigs = [];
   }
 
   destroy(): void {
     this.stop();
-    this.bridgeCleanup?.();
-    this.bridgeCleanup = null;
-    this.listeners.clear();
-    this.tours.clear();
-    this.destroyed = true;
+    this._bridgeCleanup?.();
+    this._bridgeCleanup = null;
+    this._listeners.clear();
+    this._tours.clear();
+    this._destroyed = true;
   }
 }
 
