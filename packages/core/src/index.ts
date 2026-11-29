@@ -19,6 +19,7 @@ export type {
   TourProgress,
 } from './types';
 export type {
+  FloatingPosition,
   Placement,
   StepDefaults,
   TourConfig,

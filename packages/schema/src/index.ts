@@ -8,6 +8,7 @@ export const modeSchema = z.enum(['tour', 'coach', 'beacons']);
 export const animationSchema = z.enum(['morph', 'fade', 'none']);
 export const missingTargetSchema = z.enum(['skip', 'center', 'error']);
 export const radiusSchema = z.union([z.literal('auto'), z.number().nonnegative()]);
+export const floatingPositionSchema = z.enum(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center']);
 
 export const labelsSchema = z.object({
   next: z.string().optional(),
@@ -33,6 +34,10 @@ export const stepDefaultsSchema = z.object({
   missingTarget: missingTargetSchema.optional(),
   waitForTargetMs: z.number().int().nonnegative().optional(),
   allowInteraction: z.boolean().optional(),
+  overlap: z.enum(['avoid', 'allow']).optional(),
+  draggable: z.boolean().optional(),
+  floating: z.boolean().optional(),
+  floatingPosition: floatingPositionSchema.optional(),
 }).strict();
 
 export const targetSchema = z.object({
@@ -82,6 +87,7 @@ export const tourConfigSchema = z.object({
 }).strict();
 
 export type Placement = z.infer<typeof placementSchema>;
+export type FloatingPosition = z.infer<typeof floatingPositionSchema>;
 export type TourMode = z.infer<typeof modeSchema>;
 export type StepDefaults = z.infer<typeof stepDefaultsSchema>;
 export type TourTarget = z.infer<typeof targetSchema>;

@@ -40,6 +40,26 @@ describe('tourConfigSchema', () => {
     expect(result.success).toBe(false);
   });
 
+  it('accepts overlap, floating, and draggable step options', () => {
+    const tour = parseTourConfig({
+      ...minimalTour,
+      steps: [{
+        id: 'floating',
+        target: '#one',
+        overlap: 'allow',
+        floating: true,
+        floatingPosition: 'bottom-left',
+        draggable: true,
+      }],
+    });
+    expect(tour.steps[0]).toMatchObject({
+      overlap: 'allow',
+      floating: true,
+      floatingPosition: 'bottom-left',
+      draggable: true,
+    });
+  });
+
   it('rejects unsafe media sources and unknown fields', () => {
     expect(safeParseTourConfig({
       ...minimalTour,
