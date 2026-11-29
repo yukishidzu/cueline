@@ -3,6 +3,13 @@ export type Locale = 'en' | 'ru';
 const en = {
   pageTitle: 'Cueline Playground',
   homeAria: 'Cueline playground home',
+  tabPlayground: 'Playground',
+  tabDocs: 'Documentation',
+  docsTitle: 'Cueline Wiki',
+  docsSearch: 'Search documentation…',
+  docsWiki: 'DOCUMENTATION',
+  docsFooter: 'Cueline 0.1 alpha · MIT · Config-driven tours and spotlight',
+  docsNoResults: 'No pages match this search.',
   language: 'Language',
   role: 'Current role',
   roles: {
@@ -73,6 +80,13 @@ const en = {
 const ru: typeof en = {
   pageTitle: 'Песочница Cueline',
   homeAria: 'Главная страница песочницы Cueline',
+  tabPlayground: 'Песочница',
+  tabDocs: 'Документация',
+  docsTitle: 'Вики Cueline',
+  docsSearch: 'Поиск по документации…',
+  docsWiki: 'ДОКУМЕНТАЦИЯ',
+  docsFooter: 'Cueline 0.1 alpha · MIT · Туры и спотлайт из конфига',
+  docsNoResults: 'По этому запросу страниц нет.',
   language: 'Язык',
   role: 'Текущая роль',
   roles: {

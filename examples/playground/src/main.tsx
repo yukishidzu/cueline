@@ -3,6 +3,7 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@cueline/core/style.css';
 import './styles.css';
+import { Documentation } from './Documentation';
 import { translateTour, uiCopy } from './i18n';
 import type { Locale } from './i18n';
 import scenarioFallback from './scenario-fallback.cueline.yaml';
@@ -25,6 +26,27 @@ const tours = [
   scenarioInteractive,
 ];
 const zoneNames = ['zone-a', 'zone-b', 'zone-c'];
+type View = 'playground' | 'docs';
+
+function Navigation({ view, locale, onChange }: { view: View; locale: Locale; onChange: (view: View) => void }) {
+  const cueline = useCueline();
+  const copy = uiCopy[locale];
+  const go = (next: View) => {
+    if (next === view) return;
+    cueline.stop();
+    onChange(next);
+  };
+  return (
+    <nav className="view-tabs" aria-label={copy.docsTitle}>
+      <button type="button" className={view === 'playground' ? 'view-tab view-tab-active' : 'view-tab'} onClick={() => go('playground')}>
+        {copy.tabPlayground}
+      </button>
+      <button type="button" className={view === 'docs' ? 'view-tab view-tab-active' : 'view-tab'} onClick={() => go('docs')}>
+        {copy.tabDocs}
+      </button>
+    </nav>
+  );
+}
 
 function LocaleControl({ value, onChange }: { value: Locale; onChange: (locale: Locale) => void }) {
   const cueline = useCueline();
@@ -174,13 +196,16 @@ function StateLab({ locale }: { locale: Locale }) {
 
 function Playground() {
   const [locale, setLocale] = useState<Locale>('ru');
+  const [view, setView] = useState<View>(() => window.location.hash === '#docs' ? 'docs' : 'playground');
   const localeRef = useRef(locale);
   const copy = uiCopy[locale];
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = copy.pageTitle;
-  }, [locale, copy.pageTitle]);
+    document.title = view === 'docs' ? `${copy.docsTitle} · Cueline` : copy.pageTitle;
+    const hash = view === 'docs' ? '#docs' : '#playground';
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  }, [locale, view, copy.pageTitle, copy.docsTitle]);
 
   const changeLocale = (next: Locale) => {
     localeRef.current = next;
@@ -200,13 +225,16 @@ function Playground() {
       }}
     >
       <header className="topbar">
-        <a className="brand" href="/" aria-label={copy.homeAria}>Cueline</a>
+        <div className="topbar-left">
+          <a className="brand" href="/" aria-label={copy.homeAria}>Cueline</a>
+          <Navigation view={view} locale={locale} onChange={setView} />
+        </div>
         <div className="topbar-controls">
           <LocaleControl value={locale} onChange={changeLocale} />
-          <RoleControl locale={locale} />
+          {view === 'playground' && <RoleControl locale={locale} />}
         </div>
       </header>
-      <main>
+      {view === 'docs' ? <Documentation locale={locale} /> : <main>
         <section className="hero">
           <p className="eyebrow">{copy.eyebrow}</p>
           <h1>{copy.headline[0]}<br />{copy.headline[1]}</h1>
@@ -248,12 +276,14 @@ function Playground() {
           <span>{copy.shortcutsBody}</span>
         </aside>
         <StateLab locale={locale} />
-      </main>
-      <button className="support-button" data-cueline="support" aria-label={copy.supportAria}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.7 9.7 0 0 1-4-.9L3 20l1.1-4.4A8.4 8.4 0 1 1 21 11.5Z" />
-        </svg>
-      </button>
+      </main>}
+      {view === 'playground' && (
+        <button className="support-button" data-cueline="support" aria-label={copy.supportAria}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.7 9.7 0 0 1-4-.9L3 20l1.1-4.4A8.4 8.4 0 1 1 21 11.5Z" />
+          </svg>
+        </button>
+      )}
     </CuelineProvider>
   );
 }

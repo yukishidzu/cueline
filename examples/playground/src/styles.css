@@ -9,8 +9,13 @@
 body { margin: 0; min-width: 320px; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
-.topbar { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: auto; padding: 24px; }
+.topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; max-width: 1120px; margin: auto; padding: 24px; }
+.topbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
 .brand { color: #eeeae6; font-size: 20px; font-weight: 700; text-decoration: none; }
+.view-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid #45413f; border-radius: 10px; background: #242323; }
+.view-tab { padding: 6px 12px; border: 0; border-radius: 7px; background: transparent; color: #b8b0aa; font-size: 13px; }
+.view-tab:hover { color: #eeeae6; }
+.view-tab-active { background: #333130; color: #eeeae6; }
 .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
 .role-control { display: flex; align-items: center; gap: 10px; color: #b8b0aa; font-size: 13px; }
 .role-control select { padding: 7px 10px; border: 1px solid #45413f; border-radius: 8px; background: #282727; color: #eeeae6; }
