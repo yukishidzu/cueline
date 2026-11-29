@@ -1,0 +1,47 @@
+{
+  "name": "@cueline/core",
+  "version": "0.1.0-alpha.0",
+  "description": "Framework-independent config-driven UI tours and multi-spotlight engine",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./devtools": {
+      "types": "./dist/devtools.d.ts",
+      "import": "./dist/devtools.js",
+      "require": "./dist/devtools.cjs"
+    },
+    "./style.css": "./style.css"
+  },
+  "files": [
+    "dist",
+    "style.css"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "size": "size-limit"
+  },
+  "size-limit": [
+    {
+      "name": "core",
+      "path": "dist/index.js",
+      "limit": "10 kB",
+      "gzip": true
+    }
+  ],
+  "dependencies": {
+    "@cueline/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

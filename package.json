@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@size-limit/esbuild": "^11.2.0",
+    "@size-limit/file": "^14.3.0",
     "size-limit": "^11.2.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",

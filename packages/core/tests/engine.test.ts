@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TourConfig } from '@cueline/schema';
+import { createCueline } from '../src';
+import type { TourProgress } from '../src';
+
+beforeEach(() => {
+  document.body.replaceChildren();
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+const target = (id: string) => {
+  const node = document.createElement('button');
+  node.id = id;
+  node.textContent = id;
+  document.body.append(node);
+  return node;
+};
+
+const tour = (overrides: Partial<TourConfig> = {}): TourConfig => ({
+  id: 'welcome',
+  version: 1,
+  mode: 'tour',
+  defaults: { animation: 'none' },
+  steps: [
+    { id: 'one', target: '#one', title: 'First', body: 'First body' },
+    { id: 'two', target: '#two', title: 'Second', body: 'Second body' },
+  ],
+  ...overrides,
+});
+
+describe('Cueline engine', () => {
+  it('runs, navigates, and completes an accessible tour', async () => {
+    target('one');
+    target('two');
+    const storage = new Map<string, TourProgress>();
+    const cueline = createCueline({
+      storage: {
+        get: (id) => storage.get(id) ?? null,
+        set: (id, progress) => void storage.set(id, progress),
+        remove: (id) => void storage.delete(id),
+      },
+    });
+    cueline.register(tour());
+    expect(await cueline.start('welcome')).toBe(true);
+    expect(cueline.getState()).toMatchObject({ activeTourId: 'welcome', stepIndex: 0, isRunning: true });
+    expect(document.querySelector('.cl-popover')?.getAttribute('role')).toBe('dialog');
+    expect(document.querySelector('.cl-popover')?.getAttribute('aria-modal')).toBe('true');
+    await cueline.next();
+    expect(cueline.getState().stepIndex).toBe(1);
+    await cueline.next();
+    expect(cueline.getState().isRunning).toBe(false);
+    expect(storage.get('welcome')?.completedVersion).toBe(1);
+    expect(document.querySelector('.cl-root')).toBeNull();
+    cueline.destroy();
+  });
+
+  it('shows only steps added since the completed version with onlyNew', async () => {
+    target('one');
+    target('two');
+    const progress: TourProgress = { completedVersion: 1, seenStepIds: ['one'] };
+    const cueline = createCueline({ storage: { get: () => progress, set: vi.fn(), remove: vi.fn() } });
+    cueline.register(tour({
+      version: 2,
+      steps: [
+        { id: 'one', since: 1, target: '#one', title: 'Old', body: '' },
+        { id: 'two', since: 2, target: '#two', title: 'New', body: '' },
+      ],
+    }));
+    await cueline.start('welcome', { onlyNew: true });
+    expect(cueline.getState().stepIndex).toBe(1);
+    expect(document.querySelector('.cl-title')?.textContent).toBe('New');
+    cueline.destroy();
+  });
+
+  it('skips missing targets and evaluates host conditions', async () => {
+    target('two');
+    const cueline = createCueline({ context: { role: 'operative' } });
+    cueline.register(tour({
+      steps: [
+        { id: 'hidden', target: '#two', when: { role: 'host' }, title: 'Hidden', body: '' },
+        { id: 'missing', target: '#missing', title: 'Missing', body: '' },
+        { id: 'two', target: '#two', title: 'Visible', body: '' },
+      ],
+    }));
+    await cueline.start('welcome');
+    expect(cueline.getState().stepIndex).toBe(2);
+    expect(document.querySelector('.cl-title')?.textContent).toBe('Visible');
+    cueline.destroy();
+  });
+
+  it('renders a centered step when missingTarget is center', async () => {
+    const cueline = createCueline();
+    cueline.register(tour({
+      steps: [{ id: 'missing', target: '#missing', missingTarget: 'center', title: 'Centered', body: '' }],
+    }));
+    await cueline.start('welcome');
+    expect(cueline.getState().isRunning).toBe(true);
+    expect(document.querySelector('.cl-popover')?.getAttribute('data-placement')).toBe('center');
+    cueline.destroy();
+  });
+});
