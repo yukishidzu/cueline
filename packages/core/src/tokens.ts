@@ -167,19 +167,36 @@ export function appendInline(container: HTMLElement, text: string, environment: 
 
 export function renderRichText(container: HTMLElement, text: string, environment: TokenEnvironment = {}): void {
   for (const block of text.trim().split(/\n\s*\n/)) {
-    const lines = block.split('\n');
-    if (lines.every((line) => /^\s*-\s+/.test(line))) {
-      const list = element('ul', 'cl-list');
-      for (const line of lines) {
-        const item = element('li', 'cl-list-item');
-        appendInline(item, line.replace(/^\s*-\s+/, ''), environment);
-        list.append(item);
+    let paragraph: string[] = [];
+    let list: string[] = [];
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      const node = element('p', 'cl-paragraph');
+      appendInline(node, paragraph.join('\n'), environment);
+      container.append(node);
+      paragraph = [];
+    };
+    const flushList = () => {
+      if (!list.length) return;
+      const node = element('ul', 'cl-list');
+      for (const item of list) {
+        const entry = element('li', 'cl-list-item');
+        appendInline(entry, item, environment);
+        node.append(entry);
       }
-      container.append(list);
-    } else {
-      const paragraph = element('p', 'cl-paragraph');
-      appendInline(paragraph, block, environment);
-      container.append(paragraph);
+      container.append(node);
+      list = [];
+    };
+    for (const line of block.split('\n')) {
+      if (/^\s*-\s+/.test(line)) {
+        flushParagraph();
+        list.push(line.replace(/^\s*-\s+/, ''));
+      } else {
+        flushList();
+        paragraph.push(line);
+      }
     }
+    flushParagraph();
+    flushList();
   }
 }

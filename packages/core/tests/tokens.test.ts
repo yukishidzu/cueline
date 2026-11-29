@@ -13,6 +13,13 @@ describe('safe rich text', () => {
     expect(host.querySelector('.cl-kbd')?.textContent).toBe('Enter');
   });
 
+  it('renders a list that follows paragraph text in the same block', () => {
+    const host = document.createElement('div');
+    renderRichText(host, 'Intro line\n- One\n- Two');
+    expect(host.querySelector('p')?.textContent).toBe('Intro line');
+    expect([...host.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['One', 'Two']);
+  });
+
   it.each([
     '<img src=x onerror=alert(1)>',
     '<script>alert(1)</script>',
