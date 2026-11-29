@@ -63,12 +63,15 @@ const en: DocSection[] = [
     title: 'Placement and spotlight',
     summary: 'Automatic free-space search, explicit sides, scroll fitting, docking, and tight rings.',
     blocks: [
-      { type: 'p', text: 'Automatic placement evaluates positions around every highlighted target. A candidate that intersects any target is heavily penalized, so the card never covers the elements it explains.' },
+      { type: 'p', text: 'Anchor visibility has priority. Cueline first scrolls so the whole target group is on screen when it can fit. Only then does it try to fit the full card, and it never scrolls the anchor partially off screen to make room.' },
+      { type: 'p', text: 'Automatic placement evaluates positions around every highlighted target. A candidate that intersects any target is heavily penalized, so the card does not cover the elements it explains when a clean position exists.' },
       { type: 'list', items: [
         '`placement: auto` searches all sides, free areas between targets, corners, and the center.',
-        '`placement: top`, `bottom`, `left`, or `right` pins an explicit side.',
-        'If an explicit side or the automatic result cannot fit the full card, the page scrolls to the nearest position where it fits. The card stays hidden during that scroll.',
-        'When no position fits, a top or bottom dock uses the larger free half and caps its height to that space.',
+        '`placement: top`, `bottom`, `left`, or `right` pins an explicit side when that side fits.',
+        'If the full card cannot fit while the anchor stays fully visible, the card uses the default placement and may overlap the area instead of shrinking into an internal scrollbar.',
+        '`overlap: allow` accepts overlap immediately; `overlap: avoid` is the default and tries every clean position first.',
+        '`floating: true` pins the card to a viewport corner (`floatingPosition`: top-left, top-right, bottom-left, bottom-right, center) above the page flow.',
+        '`draggable: true` lets the user drag the card anywhere inside the viewport; the chosen position persists for the current step.',
         'Spotlight padding defaults to 4 px, so multi-target rings stay tight and do not intersect neighbouring cards.',
       ] },
       { type: 'p', text: 'The mask and rings use the actual target geometry plus padding and the element border radius. Nested scroll containers and the window are handled before the mask is finalized.' },
@@ -159,7 +162,7 @@ const en: DocSection[] = [
   {
     id: 'playground',
     title: 'Playground',
-    summary: 'The presentation page and its six focused scenarios.',
+    summary: 'The presentation page and its seven focused scenarios.',
     blocks: [
       { type: 'p', text: 'The main tour has six steps: board, activity and progress, three metric zones, media, an interactive field, and the state lab.' },
       { type: 'list', items: [
@@ -169,6 +172,7 @@ const en: DocSection[] = [
         'Fallback — skipped step, centered card, then a real target.',
         'Media — the same safe image at 16/9 and 1/1.',
         'Interactive — typing and clicking real controls inside the spotlight.',
+        'Floating — a fixed, draggable card above the flow plus the overlap: allow fallback.',
       ] },
       { type: 'p', text: 'Every scenario launches its own complete tour and plays inside the state lab. Role conditions compare admin and member updates; the language switch re-resolves an active tour; reset progress replays versioned steps.' },
     ],
@@ -243,12 +247,15 @@ const ru: DocSection[] = [
     title: 'Позиционирование и спотлайт',
     summary: 'Авто-поиск, явные стороны, доводка скроллом, dock и плотные обводки.',
     blocks: [
-      { type: 'p', text: 'Авто-позиционирование оценивает места вокруг всех подсвеченных целей. Кандидат, пересекающий цель, получает огромный штраф, поэтому карточка никогда не накрывает элементы, которые объясняет.' },
+      { type: 'p', text: 'Приоритет — видимость якоря. Cueline сначала прокручивает страницу так, чтобы вся группа целей целиком помещалась в экран, если это возможно. Только потом он пытается уместить карточку и никогда не сдвигает якорь частично за экран ради места для подсказки.' },
+      { type: 'p', text: 'Авто-позиционирование оценивает места вокруг всех подсвеченных целей. Кандидат, пересекающий цель, получает огромный штраф, поэтому карточка не накрывает элементы, которые объясняет, если есть чистое место.' },
       { type: 'list', items: [
         '`placement: auto` перебирает стороны, свободные области между целями, углы и центр.',
-        '`placement: top`, `bottom`, `left` или `right` задаёт сторону явно.',
-        'Если явная сторона или авто-результат не вмещают карточку целиком, страница прокручивается к ближайшей позиции, где она влезает. Карточка в это время скрыта.',
-        'Если места нет нигде, верхний или нижний dock выбирает большую свободную половину и ограничивает высоту ею.',
+        '`placement: top`, `bottom`, `left` или `right` задаёт сторону явно, если она вмещает карточку.',
+        'Если карточка не влезает целиком при полностью видимом якоре, она занимает дефолтное положение и может перекрыть область вместо внутреннего скролла.',
+        '`overlap: allow` разрешает перекрытие сразу; `overlap: avoid` — дефолт, который сначала ищет чистое место.',
+        '`floating: true` закрепляет карточку в углу viewport (`floatingPosition`: top-left, top-right, bottom-left, bottom-right, center) поверх потока.',
+        '`draggable: true` позволяет перетаскивать карточку в любое место экрана; позиция сохраняется в пределах текущего шага.',
         'Внутренний отступ обводки по умолчанию 4 px: кольца мульти-спотлайта остаются плотными и не пересекаются.',
       ] },
       { type: 'p', text: 'Маска и рамки используют реальную геометрию целей, padding и border-radius элемента. Вложенные скролл-контейнеры и окно обрабатываются до финальной отрисовки маски.' },
@@ -339,7 +346,7 @@ const ru: DocSection[] = [
   {
     id: 'playground',
     title: 'Песочница',
-    summary: 'Презентационная страница и шесть сфокусированных сценариев.',
+    summary: 'Презентационная страница и семь сфокусированных сценариев.',
     blocks: [
       { type: 'p', text: 'Основной тур состоит из шести шагов: доска, активность и прогресс, три метрические зоны, медиа, интерактивное поле и лаборатория состояний.' },
       { type: 'list', items: [
@@ -349,6 +356,7 @@ const ru: DocSection[] = [
         'Фолбэк — пропущенный шаг, центрированная карточка, затем реальная цель.',
         'Медиа — одно безопасное изображение в 16/9 и 1/1.',
         'Интерактив — ввод и клик по реальным элементам внутри спотлайта.',
+        'Фиксация — карточка над потоком, перетаскивание и фолбэк `overlap: allow`.',
       ] },
       { type: 'p', text: 'Каждый сценарий запускает собственный полный тур и играет внутри лаборатории. Условия ролей сравнивают обновления администратора и участника; переключатель языка перерисовывает активный тур; сброс прогресса повторяет версионные шаги.' },
     ],

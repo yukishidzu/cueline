@@ -7,6 +7,7 @@ import { Documentation } from './Documentation';
 import { translateTour, uiCopy } from './i18n';
 import type { Locale } from './i18n';
 import scenarioFallback from './scenario-fallback.cueline.yaml';
+import scenarioFloating from './scenario-floating.cueline.yaml';
 import scenarioInteractive from './scenario-interactive.cueline.yaml';
 import scenarioLate from './scenario-late.cueline.yaml';
 import scenarioMedia from './scenario-media.cueline.yaml';
@@ -24,6 +25,7 @@ const tours = [
   scenarioFallback,
   scenarioMedia,
   scenarioInteractive,
+  scenarioFloating,
 ];
 const zoneNames = ['zone-a', 'zone-b', 'zone-c'];
 type View = 'playground' | 'docs';
@@ -108,6 +110,7 @@ function StateLab({ locale }: { locale: Locale }) {
       'scenario-fallback',
       'scenario-media',
       'scenario-interactive',
+      'scenario-floating',
     ]) {
       localStorage.removeItem(`cueline:${id}`);
     }
@@ -123,6 +126,7 @@ function StateLab({ locale }: { locale: Locale }) {
     () => void cueline.start('scenario-fallback'),
     () => void cueline.start('scenario-media'),
     () => void cueline.start('scenario-interactive'),
+    () => void cueline.start('scenario-floating'),
   ];
 
   return (

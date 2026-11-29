@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: scenario-floating
+version: 1
+mode: tour
+defaults:
+  padding: 4
+  animation: morph
+steps:
+  - id: pinned
+    target: "[data-cueline='zone-a']"
+    floating: true
+    floatingPosition: top-right
+    draggable: true
+    title: "$t:tour.scenario.floating.pinned.title"
+    body: "$t:tour.scenario.floating.pinned.body"
+  - id: overlay
+    target: "[data-cueline='zone-b']"
+    placement: center
+    overlap: allow
+    draggable: true
+    title: "$t:tour.scenario.floating.overlay.title"
+    body: "$t:tour.scenario.floating.overlay.body"

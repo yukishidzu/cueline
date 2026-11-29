@@ -18,7 +18,7 @@ const en = {
   },
   eyebrow: 'CONFIG-DRIVEN UI TOURS',
   headline: ['Explain the interface.', 'Keep the implementation yours.'],
-  intro: 'One six-step product tour, six focused scenarios, live UI tokens, role conditions, and no runtime schema validation.',
+  intro: 'One six-step product tour, seven focused scenarios, live UI tokens, role conditions, and no runtime schema validation.',
   start: 'Start full tour',
   whatsNew: "What's new",
   interactive: 'Interactive tour',
@@ -46,7 +46,7 @@ const en = {
   shortcutsBody: 'Use arrow keys to navigate and Escape to dismiss.',
   supportAria: 'Open support',
   labEyebrow: 'STATE LAB',
-  labTitle: 'Six focused scenarios',
+  labTitle: 'Seven focused scenarios',
   labIntro: 'Every card launches its own complete mini-tour and plays in this section, with the same core runtime as the full product tour.',
   labNote: 'Role and viewport conditions are evaluated live. Resize the window to see mobile docking; reset progress to replay versioned updates.',
   fullTour: 'Run full tour',
@@ -74,6 +74,7 @@ const en = {
     { tag: 'FALLBACK', meta: '3 steps', title: 'Skip, center, recover', text: 'See a skipped step, a centered fallback, and a return to real targeting.' },
     { tag: 'MEDIA', meta: '2 steps', title: 'Aspect ratio', text: 'Switch the same safe image between 16/9 and 1/1 layouts.' },
     { tag: 'INPUT', meta: '2 steps', title: 'Interactive spotlight', text: 'Type into a field and click a real button while everything else stays blocked.' },
+    { tag: 'FIXED', meta: '2 steps', title: 'Floating and draggable', text: 'Pin the card above the flow, drag it anywhere, and allow overlap as a fallback.' },
   ],
 };
 
@@ -95,7 +96,7 @@ const ru: typeof en = {
   },
   eyebrow: 'ИНТЕРФЕЙСНЫЕ ТУРЫ ИЗ КОНФИГА',
   headline: ['Объясняйте интерфейс.', 'Реализация остаётся вашей.'],
-  intro: 'Один тур из шести шагов, шесть сфокусированных сценариев, живые UI-токены, условия ролей и никакой валидации схемы в рантайме.',
+  intro: 'Один тур из шести шагов, семь сфокусированных сценариев, живые UI-токены, условия ролей и никакой валидации схемы в рантайме.',
   start: 'Запустить полный тур',
   whatsNew: 'Что нового',
   interactive: 'Интерактивный тур',
@@ -123,7 +124,7 @@ const ru: typeof en = {
   shortcutsBody: 'Стрелки — навигация, Escape — закрыть.',
   supportAria: 'Открыть поддержку',
   labEyebrow: 'ЛАБОРАТОРИЯ СОСТОЯНИЙ',
-  labTitle: 'Шесть сфокусированных сценариев',
+  labTitle: 'Семь сфокусированных сценариев',
   labIntro: 'Каждая карточка запускает собственный полный мини-тур и проигрывает его прямо в этом разделе на том же ядре, что и основной тур.',
   labNote: 'Условия роли и вьюпорта проверяются на лету. Измените размер окна, чтобы увидеть мобильный dock; сбросьте прогресс, чтобы повторить версионные обновления.',
   fullTour: 'Запустить полный тур',
@@ -151,6 +152,7 @@ const ru: typeof en = {
     { tag: 'ФОЛБЭК', meta: '3 шага', title: 'Пропуск, центр, возврат', text: 'Увидьте пропущенный шаг, центрированный фолбэк и возврат к реальной цели.' },
     { tag: 'МЕДИА', meta: '2 шага', title: 'Соотношение сторон', text: 'Переключите одно безопасное изображение между 16/9 и 1/1.' },
     { tag: 'ВВОД', meta: '2 шага', title: 'Интерактивный спотлайт', text: 'Введите текст и нажмите реальную кнопку, пока остальная страница заблокирована.' },
+    { tag: 'FIXED', meta: '2 шага', title: 'Фиксация и перетаскивание', text: 'Закрепите карточку над потоком, перетащите её в любое место и разрешите перекрытие как фолбэк.' },
   ],
 };
 
@@ -233,6 +235,12 @@ const tourEn: Record<string, string> = {
   'tour.scenario.interactive.action.title': 'Click the real button',
   'tour.scenario.interactive.action.body':
     'The actual button receives the click.\nOnly the spotlight remains interactive.',
+  'tour.scenario.floating.pinned.title': 'Pinned above the flow',
+  'tour.scenario.floating.pinned.body':
+    'This card ignores target placement and sits in a fixed viewport corner.\nDrag it anywhere on screen. This is opt-in through `floating: true`, `floatingPosition`, and `draggable: true`.',
+  'tour.scenario.floating.overlay.title': 'Overlap when nothing fits',
+  'tour.scenario.floating.overlay.body':
+    '`placement: center` with `overlap: allow` keeps the card over the area.\nEvery option can be set globally, per tour, or per step.',
 };
 
 const tourRu: typeof tourEn = {
@@ -312,6 +320,12 @@ const tourRu: typeof tourEn = {
   'tour.scenario.interactive.action.title': 'Нажмите реальную кнопку',
   'tour.scenario.interactive.action.body':
     'Клик получает настоящая кнопка.\nИнтерактивен только спотлайт.',
+  'tour.scenario.floating.pinned.title': 'Закреплена над потоком',
+  'tour.scenario.floating.pinned.body':
+    'Карточка игнорирует позиционирование у цели и стоит в фиксированном углу viewport.\nПеретащите её в любое место. Это опция `floating: true`, `floatingPosition` и `draggable: true`.',
+  'tour.scenario.floating.overlay.title': 'Перекрытие, когда ничего не влезает',
+  'tour.scenario.floating.overlay.body':
+    '`placement: center` и `overlap: allow` оставляют карточку поверх области.\nЛюбую опцию можно задать глобально, на тур или на шаг.',
 };
 
 export const tourCopy: Record<Locale, Record<string, string>> = { en: tourEn, ru: tourRu };
