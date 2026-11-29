@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: host-tools
+version: 2
+mode: tour
+defaults:
+  padding: 8
+  waitForTargetMs: 500
+steps:
+  - id: chat
+    since: 1
+    targets:
+      - selector: "[data-cueline='chat']"
+        primary: true
+      - selector: "[data-cueline='composer']"
+    title: Live UI samples
+    body: |
+      Open the conversation with {{icon-of:[data-cueline='chat']}}.
+      The {{el:[data-cueline='send']}} token samples the real button styles.
+  - id: shortcuts
+    since: 2
+    when:
+      role: [host]
+    target: "[data-cueline='shortcuts']"
+    title: Host-only shortcuts
+    body: |
+      Press {{kbd:Ctrl+Enter}} to send a message.
+      Add a {{badge:NEW}} badge or a {{link:safe anchor|#rules}} without writing HTML.
