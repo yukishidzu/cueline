@@ -1,0 +1,304 @@
+{
+  "$ref": "#/definitions/CuelineTour",
+  "definitions": {
+    "CuelineTour": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        },
+        "version": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "tour",
+            "coach",
+            "beacons"
+          ],
+          "default": "tour"
+        },
+        "route": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string",
+          "enum": [
+            "en",
+            "ru"
+          ]
+        },
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "placement": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "top",
+                "bottom",
+                "left",
+                "right",
+                "center"
+              ]
+            },
+            "padding": {
+              "type": "number",
+              "minimum": 0
+            },
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "auto"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ]
+            },
+            "animation": {
+              "type": "string",
+              "enum": [
+                "morph",
+                "fade",
+                "none"
+              ]
+            },
+            "backdropClick": {
+              "type": "string",
+              "enum": [
+                "ignore",
+                "close"
+              ]
+            },
+            "missingTarget": {
+              "type": "string",
+              "enum": [
+                "skip",
+                "center",
+                "error"
+              ]
+            },
+            "waitForTargetMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "allowInteraction": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "next": {
+              "type": "string"
+            },
+            "prev": {
+              "type": "string"
+            },
+            "skip": {
+              "type": "string"
+            },
+            "done": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "since": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              "when": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "string",
+                          "boolean"
+                        ]
+                      },
+                      "minItems": 1
+                    }
+                  ]
+                }
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "selector": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "primary": {
+                      "type": "boolean"
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "radius": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "auto"
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "selector"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "title": {
+                "type": "string",
+                "default": ""
+              },
+              "body": {
+                "type": "string",
+                "default": ""
+              },
+              "media": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ]
+                  },
+                  "src": {
+                    "type": "string"
+                  },
+                  "alt": {
+                    "type": "string"
+                  },
+                  "aspectRatio": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?\\/\\d+(\\.\\d+)?$"
+                  },
+                  "controls": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "type",
+                  "src"
+                ],
+                "additionalProperties": false
+              },
+              "placement": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right",
+                  "center"
+                ]
+              },
+              "padding": {
+                "type": "number",
+                "minimum": 0
+              },
+              "radius": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "auto"
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                ]
+              },
+              "animation": {
+                "type": "string",
+                "enum": [
+                  "morph",
+                  "fade",
+                  "none"
+                ]
+              },
+              "backdropClick": {
+                "type": "string",
+                "enum": [
+                  "ignore",
+                  "close"
+                ]
+              },
+              "missingTarget": {
+                "type": "string",
+                "enum": [
+                  "skip",
+                  "center",
+                  "error"
+                ]
+              },
+              "waitForTargetMs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "allowInteraction": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "steps"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
