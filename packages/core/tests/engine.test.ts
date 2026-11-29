@@ -220,6 +220,18 @@ describe('Cueline engine', () => {
     cueline.destroy();
   });
 
+  it('does not render the first popover until scroll and mask work finishes', async () => {
+    target('one');
+    const cueline = createCueline();
+    cueline.register(tour({ defaults: { animation: 'morph' }, steps: [{ id: 'one', target: '#one', title: 'One', body: '' }] }));
+    const starting = cueline.start('welcome');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(document.querySelector('.cl-popover')).toBeNull();
+    expect(await starting).toBe(true);
+    expect(document.querySelector('.cl-popover')).not.toBeNull();
+    cueline.destroy();
+  });
+
   it('hides the old popover before morphing and reveals the new one afterwards', async () => {
     target('one');
     target('two');
@@ -231,12 +243,12 @@ describe('Cueline engine', () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(previous.classList.contains('cl-leaving')).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(document.querySelector('.cl-popover')).toBeNull();
+    await advancing;
     const current = document.querySelector('.cl-popover') as HTMLElement;
     expect(current).not.toBe(previous);
-    expect(current.classList.contains('cl-awaiting-reveal')).toBe(true);
-    expect(cueline.getState().stepIndex).toBe(1);
-    await advancing;
     expect(current.classList.contains('cl-awaiting-reveal')).toBe(false);
+    expect(cueline.getState().stepIndex).toBe(1);
     cueline.destroy();
   });
 

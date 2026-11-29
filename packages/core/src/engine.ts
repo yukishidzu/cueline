@@ -44,6 +44,25 @@ const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(r
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const easeOut = (progress: number) => 1 - Math.pow(1 - progress, 3);
+
+const interpolateRect = (from: Rect | undefined, to: Rect, progress: number): Rect => {
+  const start = from ?? {
+    x: to.x + to.width / 2,
+    y: to.y + to.height / 2,
+    width: 0,
+    height: 0,
+    radius: to.radius,
+  };
+  return {
+    x: start.x + (to.x - start.x) * progress,
+    y: start.y + (to.y - start.y) * progress,
+    width: start.width + (to.width - start.width) * progress,
+    height: start.height + (to.height - start.height) * progress,
+    radius: (start.radius ?? 0) + ((to.radius ?? 0) - (start.radius ?? 0)) * progress,
+  };
+};
+
 let popoverId = 0;
 
 class CuelineEngine implements Cueline {
@@ -67,7 +86,6 @@ class CuelineEngine implements Cueline {
   private previewing = false;
   private locale: 'en' | 'ru' | undefined;
   private transitioning = false;
-  private lastGeometryAt = 0;
   private run = 0;
   private frame = 0;
   private keyboardCleanup: (() => void) | null = null;
@@ -222,9 +240,10 @@ class CuelineEngine implements Cueline {
       ...Object.fromEntries(Object.entries(step).filter(([key]) => key in libraryDefaults)),
     } as Required<StepDefaults>;
     const reduced = reducedMotion();
-    const transition = animate && Boolean(this.popover) && this.settings.animation !== 'none' && !reduced;
-    this.transitioning = transition;
-    if (transition && this.popover) {
+    const animateSequence = animate && this.settings.animation !== 'none' && !reduced;
+    const hadPopover = Boolean(this.popover);
+    this.transitioning = animateSequence;
+    if (hadPopover && animateSequence && this.popover) {
       this.popover.classList.add('cl-leaving');
       await delay(animationDurations.leave);
       if (run !== this.run || !this.active) return;
@@ -250,29 +269,25 @@ class CuelineEngine implements Cueline {
     this.targetConfigs = targets ? configs : [];
     const primaryIndex = Math.max(0, this.targetConfigs.findIndex((target) => target.primary));
     const primary = this.targets[primaryIndex];
-    if (primary) {
-      primary.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center', inline: 'center' });
-    }
     if (!this.overlay) {
       this.overlay = new SpotlightOverlay(this.options.zIndex ?? 9990, this.settings.allowInteraction, () => {
         if (this.settings.backdropClick === 'close') void this.skip();
       });
     }
     this.overlay.root.style.pointerEvents = this.settings.allowInteraction ? 'none' : 'auto';
-    const title = this.renderPopover(step, index, transition);
-    this.transitioning = transition && Boolean(this.popover);
+    await this.runVisualTransition(primary, this.settings.animation, animateSequence, run);
+    if (run !== this.run || !this.active) return;
+    const title = this.renderPopover(step, index, animateSequence);
+    this.transitioning = animateSequence && Boolean(this.popover);
     this.bindInteractionGuard();
     this.trackGeometry();
-    this.updateGeometry(this.settings.animation);
+    this.updateGeometry();
     if (!this.previewing) {
       this.progress = { ...this.progress, seenStepIds: [...new Set([...this.progress.seenStepIds, step.id])] };
       await this.storage.set(tour.id, this.progress);
     }
     if (this.transitioning && this.popover) {
-      await Promise.all([
-        delay(this.settings.animation === 'fade' ? animationDurations.fade : animationDurations.morph),
-        this.waitForGeometry(run, animationDurations.maxSettle),
-      ]);
+      await this.nextFrame();
       if (run !== this.run || !this.active || !this.popover) return;
       this.popover.classList.remove('cl-awaiting-reveal');
       this.popover.focus({ preventScroll: true });
@@ -282,13 +297,98 @@ class CuelineEngine implements Cueline {
     this.emit({ type: 'step', tourId: tour.id, step, stepIndex: index });
   }
 
-  private async waitForGeometry(run: number, maxMs: number): Promise<void> {
-    const started = performance.now();
-    while (performance.now() - started < maxMs) {
-      await delay(24);
-      if (run !== this.run) return;
-      if (performance.now() - this.lastGeometryAt >= 40) return;
+  private async runVisualTransition(
+    primary: Element | undefined,
+    animation: 'morph' | 'fade' | 'none',
+    animated: boolean,
+    run: number,
+  ): Promise<void> {
+    const overlay = this.overlay;
+    if (!overlay) return;
+    if (!animated) {
+      if (primary) primary.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'center' });
+      overlay.render(this.measureTargets());
+      return;
     }
+    const from = overlay.getRects();
+    const started = performance.now();
+    const duration = !animated
+      ? 0
+      : animation === 'fade'
+        ? animationDurations.fade
+        : animation === 'morph' ? animationDurations.morph : 0;
+    let scrollDone = true;
+    let scrolling: Promise<void> = Promise.resolve();
+    if (primary) {
+      if (animated) {
+        scrollDone = false;
+        scrolling = this.scrollAndWait(primary, run).then(() => {
+          scrollDone = true;
+        });
+      } else {
+        primary.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'center' });
+      }
+    }
+    const fading = animation === 'fade' && animated ? overlay.fadeIn() : Promise.resolve();
+    await new Promise<void>((resolve) => {
+      const tick = () => {
+        if (run !== this.run) {
+          resolve();
+          return;
+        }
+        const progress = duration ? Math.min(1, (performance.now() - started) / duration) : 1;
+        const eased = easeOut(progress);
+        const current = this.measureTargets();
+        if (animation === 'morph' && progress < 1) {
+          overlay.render(current.map((rect, index) => interpolateRect(from[index], rect, eased)));
+        } else {
+          overlay.render(current);
+        }
+        if (scrollDone && progress >= 1) {
+          resolve();
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await Promise.all([scrolling, fading]);
+  }
+
+  private scrollAndWait(primary: Element, run: number): Promise<void> {
+    return new Promise((resolve) => {
+      let last = performance.now();
+      let settled = false;
+      let interval = 0;
+      let timeout = 0;
+      const onScroll = () => {
+        last = performance.now();
+      };
+      const onScrollEnd = () => finish();
+      function cleanup() {
+        window.clearInterval(interval);
+        window.clearTimeout(timeout);
+        window.removeEventListener('scroll', onScroll, true);
+        document.removeEventListener('scrollend', onScrollEnd, true);
+      }
+      function finish() {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve();
+      }
+      interval = window.setInterval(() => {
+        if (run !== this.run || performance.now() - last >= 48) finish();
+      }, 24);
+      timeout = window.setTimeout(finish, animationDurations.scrollMax);
+      window.addEventListener('scroll', onScroll, true);
+      document.addEventListener('scrollend', onScrollEnd, true);
+      primary.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    });
+  }
+
+  private nextFrame(): Promise<void> {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
   }
 
   private async resolveTargets(configs: TourTarget[], wait: number): Promise<Element[] | null> {
@@ -462,7 +562,7 @@ class CuelineEngine implements Cueline {
   private trackGeometry(): void {
     const schedule = () => {
       cancelAnimationFrame(this.frame);
-      this.frame = requestAnimationFrame(() => this.updateGeometry('none'));
+      this.frame = requestAnimationFrame(() => this.updateGeometry());
     };
     if (typeof ResizeObserver !== 'undefined') {
       const resize = new ResizeObserver(schedule);
@@ -489,9 +589,8 @@ class CuelineEngine implements Cueline {
     });
   }
 
-  private updateGeometry(animation: 'morph' | 'fade' | 'none'): void {
-    if (!this.popover || !this.active) return;
-    const rects = this.targets.map((target, index) => {
+  private measureTargets(): Rect[] {
+    return this.targets.map((target, index) => {
       const bounds = target.getBoundingClientRect();
       const config = this.targetConfigs[index];
       const padding = config?.padding ?? this.settings.padding;
@@ -504,7 +603,12 @@ class CuelineEngine implements Cueline {
         radius: radius === 'auto' ? Number.parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0 : radius,
       } satisfies Rect;
     });
-    this.overlay?.update(rects, animation);
+  }
+
+  private updateGeometry(): void {
+    if (!this.popover || !this.active) return;
+    const rects = this.measureTargets();
+    this.overlay?.render(rects);
     const primaryIndex = Math.max(0, this.targetConfigs.findIndex((target) => target.primary));
     const position = findPopoverPosition({
       targets: rects,
@@ -518,7 +622,6 @@ class CuelineEngine implements Cueline {
     this.popover.style.left = `${position.x}px`;
     this.popover.style.top = `${position.y}px`;
     this.popover.dataset.placement = position.placement;
-    this.lastGeometryAt = performance.now();
   }
 
   private bindKeyboard(): void {

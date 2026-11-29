@@ -7,7 +7,7 @@ export const animationDurations = {
   fade: 120,
   morph: 180,
   reveal: 80,
-  maxSettle: 280,
+  scrollMax: 700,
 } as const;
 
 let overlayId = 0;
@@ -16,7 +16,6 @@ export class SpotlightOverlay {
   readonly root: HTMLDivElement;
   private readonly cutouts: SVGGElement;
   private readonly rings: SVGGElement;
-  private frame = 0;
   private rects: Rect[] = [];
 
   constructor(zIndex: number, allowInteraction: boolean, onBackdrop: () => void) {
@@ -52,44 +51,19 @@ export class SpotlightOverlay {
     document.body.append(this.root);
   }
 
-  update(rects: Rect[], animation: 'morph' | 'fade' | 'none'): void {
-    const previous = this.rects;
+  getRects(): Rect[] {
+    return this.rects;
+  }
+
+  render(rects: Rect[]): void {
     this.rects = rects;
-    cancelAnimationFrame(this.frame);
-    const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (animation === 'none' || reduced || !previous.length || !rects.length) {
-      this.draw(rects);
-      return;
-    }
-    if (animation === 'fade') {
-      this.root.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: animationDurations.fade });
-      this.draw(rects);
-      return;
-    }
-    const from = rects.map((rect, index) => previous[index] ?? {
-      x: rect.x + rect.width / 2,
-      y: rect.y + rect.height / 2,
-      width: 0,
-      height: 0,
-      radius: rect.radius,
-    });
-    const started = performance.now();
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / animationDurations.morph);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      this.draw(rects.map((rect, index) => {
-        const start = from[index]!;
-        return {
-          x: start.x + (rect.x - start.x) * eased,
-          y: start.y + (rect.y - start.y) * eased,
-          width: start.width + (rect.width - start.width) * eased,
-          height: start.height + (rect.height - start.height) * eased,
-          radius: (start.radius ?? 0) + ((rect.radius ?? 0) - (start.radius ?? 0)) * eased,
-        };
-      }));
-      if (progress < 1) this.frame = requestAnimationFrame(tick);
-    };
-    this.frame = requestAnimationFrame(tick);
+    this.draw(rects);
+  }
+
+  fadeIn(): Promise<void> {
+    if (typeof this.root.animate !== 'function') return Promise.resolve();
+    const handle = this.root.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: animationDurations.fade });
+    return handle.finished.then(() => undefined, () => undefined);
   }
 
   private draw(rects: Rect[]): void {
@@ -114,7 +88,6 @@ export class SpotlightOverlay {
   }
 
   destroy(): void {
-    cancelAnimationFrame(this.frame);
     this.root.remove();
   }
 }
