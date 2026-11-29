@@ -117,7 +117,9 @@ const cueline = createCueline({
 
 Use `targets` instead of `target` for a multi-spotlight step. Set `primary: true` on the target used for scrolling and preferred popover placement.
 
-Automatic placement evaluates the area around every highlighted target and never selects a position that intersects one. Use `placement: top`, `bottom`, `left`, or `right` to pin a side explicitly; the engine docks only when that side has no clean room. A dock chooses the top or bottom half with more free space and caps its height to that space, so it does not cover the spotlighted targets either. Spotlight padding defaults to 4 px for a tight ring and can be overridden per step or target.
+Anchor visibility comes first: the engine scrolls so the whole target group is on screen when it fits, and it never scrolls the anchor partially off screen just to make room for the card. Automatic placement then evaluates the area around every target and prefers a position that does not intersect one. Use `placement: top`, `bottom`, `left`, or `right` to pin a side explicitly when that side fits.
+
+If the full card cannot fit while the anchor remains visible, it uses the default placement and may overlap the area instead of shrinking into an internal scrollbar. `overlap: 'allow'` accepts overlap immediately; `overlap: 'avoid'` is the default. Optional `floating: true` with `floatingPosition` pins the card above the flow in a viewport corner, and `draggable: true` lets the user move it anywhere on screen. Spotlight padding defaults to 4 px for a tight ring and can be overridden per step or target.
 
 ```yaml
 - id: collaboration
@@ -203,14 +205,15 @@ pnpm --filter @cueline/playground dev
 
 `pnpm check` runs TypeScript, Vitest, all builds, the core size limit, and dependency/DOM safety boundary checks. Tests cover free-space geometry, mobile docking, XSS payloads, SVG sanitization, SSR imports, and versioned `onlyNew` tours.
 
-The playground runs one six-step product tour across the whole page plus six self-contained lab scenarios:
+The playground runs one six-step product tour across the whole page plus seven self-contained lab scenarios:
 
 - three-target spotlight collapsing to one;
 - automatic placement plus explicit top, bottom, left, and right;
 - a late target that mounts after the step starts;
 - skip, centered fallback, and recovery from a missing target;
 - 16/9 and 1/1 media;
-- interactive input and a real host button.
+- interactive input and a real host button;
+- a fixed, draggable overlay card with the overlap fallback.
 
 It also includes role-specific versioned updates, nested scrolling, live SVG cloning, element style sampling, English/Russian switching, and every animation mode.
 
