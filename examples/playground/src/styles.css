@@ -23,6 +23,8 @@ h1 { margin: 0; font-size: clamp(38px, 6vw, 68px); line-height: 1.04; letter-spa
 .actions button, .composer button { padding: 11px 17px; border: 1px solid #45413f; border-radius: 9px; }
 .primary-action { border-color: #a9b8ed !important; background: #a9b8ed; color: #242326; }
 .secondary-action { background: #282727; color: #eeeae6; }
+.ghost-action { border-color: transparent !important; background: transparent; color: #b8b0aa; }
+.ghost-action:hover { color: #eeeae6; }
 .workspace { padding: 28px; border: 1px solid #45413f; border-radius: 16px; background: #242323; }
 .board-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .board-heading h2 { margin: 0; font-size: 24px; }
@@ -43,11 +45,32 @@ h1 { margin: 0; font-size: clamp(38px, 6vw, 68px); line-height: 1.04; letter-spa
 .composer button { background: #dce5a9; color: #292b20; }
 .shortcuts { display: flex; gap: 12px; margin-top: 18px; color: #b8b0aa; font-size: 13px; }
 .shortcuts strong { color: #eeeae6; }
-.chat-button { position: fixed; right: 24px; bottom: 24px; display: grid; place-items: center; width: 50px; height: 50px; border: 1px solid #45413f; border-radius: 50%; background: #a9b8ed; color: #242326; box-shadow: 0 8px 30px #1118; }
-.chat-button svg { width: 24px; height: 24px; }
-@media (max-width: 700px) {
+.support-button { position: fixed; right: 24px; bottom: 24px; display: grid; place-items: center; width: 50px; height: 50px; border: 1px solid #45413f; border-radius: 50%; background: #a9b8ed; color: #242326; box-shadow: 0 8px 30px #1118; }
+.support-button svg { width: 24px; height: 24px; }
+.lab { margin-top: 56px; padding-top: 36px; border-top: 1px solid #45413f; }
+.lab-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.lab-heading h2 { margin: 0; font-size: 26px; }
+.lab-intro { max-width: 620px; margin: 12px 0 0; color: #b8b0aa; font-size: 14px; line-height: 1.6; }
+.lab-note { margin: 16px 0 0; color: #8f8781; font-size: 12px; }
+.lab-reset { flex: none; padding: 8px 12px; border: 1px solid #45413f; border-radius: 8px; background: #282727; color: #b8b0aa; font-size: 13px; }
+.lab-reset:hover { color: #eeeae6; }
+.lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+.lab-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid #45413f; border-radius: 12px; background: #242323; }
+.lab-card h3 { margin: 0; font-size: 15px; }
+.lab-card p { flex: 1; margin: 0; color: #b8b0aa; font-size: 13px; line-height: 1.5; }
+.lab-card button { align-self: flex-start; padding: 8px 12px; border: 1px solid #45413f; border-radius: 8px; background: #2d2b2a; color: #eeeae6; font-size: 13px; }
+.lab-card button:hover { border-color: #a9b8ed; }
+.lab-zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.lab-zone { padding: 18px; border: 1px solid #45413f; border-radius: 12px; background: #2a2928; }
+.lab-zone > span { color: #8f8781; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.lab-zone strong { display: block; margin: 10px 0 6px; font-size: 30px; letter-spacing: -.03em; }
+.lab-zone p { margin: 0; color: #b8b0aa; font-size: 13px; line-height: 1.5; }
+.lab-late { margin-top: 12px; border-style: dashed; }
+.lab-late strong { font-size: 18px; }
+@media (max-width: 760px) {
   main { padding-top: 32px; }
-  .cards { grid-template-columns: 1fr; }
-  .board-heading, .shortcuts { align-items: flex-start; flex-direction: column; }
+  .cards, .lab-grid, .lab-zones { grid-template-columns: 1fr; }
+  .board-heading, .shortcuts, .lab-heading { align-items: flex-start; flex-direction: column; }
   .workspace { padding: 18px; }
+  .support-button { right: 16px; bottom: 16px; }
 }

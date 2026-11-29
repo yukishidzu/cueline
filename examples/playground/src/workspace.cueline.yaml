@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: workspace-update
+version: 2
+mode: tour
+defaults:
+  padding: 8
+  waitForTargetMs: 500
+steps:
+  - id: support
+    since: 1
+    targets:
+      - selector: "[data-cueline='support']"
+        primary: true
+      - selector: "[data-cueline='composer']"
+    title: "$t:tour.workspace.support.title"
+    body: "$t:tour.workspace.support.body"
+  - id: admin-report
+    since: 2
+    when:
+      role: [admin]
+    target: "[data-cueline='progress']"
+    title: "$t:tour.workspace.admin.title"
+    body: "$t:tour.workspace.admin.body"
+  - id: member-tip
+    since: 2
+    when:
+      role: [member]
+    target: "[data-cueline='shortcuts']"
+    title: "$t:tour.workspace.member.title"
+    body: "$t:tour.workspace.member.body"

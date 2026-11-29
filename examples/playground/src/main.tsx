@@ -3,12 +3,15 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@cueline/core/style.css';
 import './styles.css';
-import hostTour from './host.cueline.yaml';
+import interactiveTour from './interactive.cueline.yaml';
 import { translateTour, uiCopy } from './i18n';
 import type { Locale } from './i18n';
+import stateLabTour from './state-lab.cueline.yaml';
 import welcomeTour from './welcome.cueline.yaml';
+import workspaceTour from './workspace.cueline.yaml';
 
-const tours = [welcomeTour, hostTour];
+const tours = [welcomeTour, workspaceTour, interactiveTour, stateLabTour];
+const zoneNames = ['zone-a', 'zone-b', 'zone-c'];
 
 function LocaleControl({ value, onChange }: { value: Locale; onChange: (locale: Locale) => void }) {
   const cueline = useCueline();
@@ -38,13 +41,84 @@ function RoleControl({ locale }: { locale: Locale }) {
     <label className="role-control">
       {copy.role}
       <select
-        defaultValue="host"
+        defaultValue="admin"
         onChange={(event) => cueline.setContext({ role: event.target.value })}
       >
-        <option value="host">{copy.roles.host}</option>
-        <option value="operative">{copy.roles.operative}</option>
+        <option value="admin">{copy.roles.admin}</option>
+        <option value="member">{copy.roles.member}</option>
       </select>
     </label>
+  );
+}
+
+function StateLab({ locale }: { locale: Locale }) {
+  const cueline = useCueline();
+  const copy = uiCopy[locale];
+  const [lateVisible, setLateVisible] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
+
+  const launchStep = (stepIndex: number) => void cueline.start('state-lab', { stepIndex });
+  const launchLate = () => {
+    setLateVisible(true);
+    void cueline.start('state-lab', { stepIndex: 2 });
+  };
+  const reset = () => {
+    cueline.stop();
+    for (const id of ['welcome', 'workspace-update', 'interactive', 'state-lab']) {
+      localStorage.removeItem(`cueline:${id}`);
+    }
+    setLateVisible(false);
+    setResetDone(true);
+    window.setTimeout(() => setResetDone(false), 1800);
+  };
+  const actions = [
+    () => launchStep(0),
+    () => launchStep(1),
+    launchLate,
+    () => launchStep(3),
+    () => launchStep(4),
+    () => void cueline.start('interactive'),
+  ];
+
+  return (
+    <section className="lab" data-cueline="lab">
+      <div className="lab-heading">
+        <div>
+          <p className="eyebrow">{copy.labEyebrow}</p>
+          <h2>{copy.labTitle}</h2>
+          <p className="lab-intro">{copy.labIntro}</p>
+        </div>
+        <button className="lab-reset" type="button" onClick={reset}>
+          {resetDone ? copy.resetDone : copy.reset}
+        </button>
+      </div>
+      <p className="lab-note">{copy.labNote}</p>
+      <div className="lab-grid">
+        {copy.scenarios.map((scenario, index) => (
+          <article className="lab-card" key={scenario.title}>
+            <h3>{scenario.title}</h3>
+            <p>{scenario.text}</p>
+            <button type="button" onClick={() => actions[index]?.()}>{copy.launch}</button>
+          </article>
+        ))}
+      </div>
+      <div className="lab-zones">
+        {copy.zones.map((zone, index) => (
+          <article className="lab-zone" key={zone.title} data-cueline={zoneNames[index]}>
+            <span>{zone.title}</span>
+            <strong>{zone.value}</strong>
+            <p>{zone.text}</p>
+          </article>
+        ))}
+      </div>
+      {lateVisible && (
+        <article className="lab-zone lab-late" data-cueline="late">
+          <span>WAIT</span>
+          <strong>{copy.lateTitle}</strong>
+          <p>{copy.lateText}</p>
+        </article>
+      )}
+    </section>
   );
 }
 
@@ -70,8 +144,8 @@ function Playground() {
         locale,
         debug: true,
         devtools: true,
-        context: { role: 'host' },
-        contextSchema: [{ key: 'role', label: 'Role', values: ['host', 'operative'] }],
+        context: { role: 'admin' },
+        contextSchema: [{ key: 'role', label: 'Role', values: ['admin', 'member'] }],
         resolveText: (value) => translateTour(value, localeRef.current),
       }}
     >
@@ -89,7 +163,8 @@ function Playground() {
           <p className="intro">{copy.intro}</p>
           <div className="actions">
             <CuelineTrigger className="primary-action" tour="welcome" data-cueline="new-tour">{copy.start}</CuelineTrigger>
-            <CuelineTrigger className="secondary-action" tour="host-tools" onlyNew>{copy.previewHost}</CuelineTrigger>
+            <CuelineTrigger className="secondary-action" tour="workspace-update" onlyNew>{copy.whatsNew}</CuelineTrigger>
+            <CuelineTrigger className="ghost-action" tour="interactive">{copy.interactive}</CuelineTrigger>
           </div>
         </section>
         <section className="workspace" data-cueline="board">
@@ -122,8 +197,9 @@ function Playground() {
           <strong>{copy.shortcutsTitle}</strong>
           <span>{copy.shortcutsBody}</span>
         </aside>
+        <StateLab locale={locale} />
       </main>
-      <button className="chat-button" data-cueline="chat" aria-label={copy.chatAria}>
+      <button className="support-button" data-cueline="support" aria-label={copy.supportAria}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.7 9.7 0 0 1-4-.9L3 20l1.1-4.4A8.4 8.4 0 1 1 21 11.5Z" />
         </svg>
