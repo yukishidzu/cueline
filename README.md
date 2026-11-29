@@ -2,6 +2,8 @@
 
 Cueline is an open-source, config-driven UI tour and spotlight engine for the web. Describe product guidance in YAML or JSON, validate it during the build, and run it with a small framework-independent core.
 
+The engine is intentionally domain-agnostic. It makes no assumptions about your product, industry, roles, or design system; context keys and tour content are entirely application-defined, so the same runtime fits onboarding, enterprise admin consoles, dashboards, and internal tools.
+
 The repository contains the v0.1 alpha runtime packages. The visual Studio and browser extension will live in a separate `cueline-devtools` repository.
 
 ## Why Cueline
@@ -118,18 +120,18 @@ Use `targets` instead of `target` for a multi-spotlight step. Set `primary: true
 ```yaml
 - id: collaboration
   targets:
-    - selector: "[data-cueline='chat']"
+    - selector: "[data-cueline='support']"
       primary: true
-    - selector: "[data-cueline='members']"
+    - selector: "[data-cueline='team']"
       padding: 8
   when:
-    role: [host, captain]
+    role: [admin, manager]
     viewport: desktop
   title: Collaborate in real time
-  body: Open {{icon-of:[data-cueline='chat']}} and select {{el:[data-cueline='send']}}.
+  body: Open {{icon-of:[data-cueline='support']}} and select {{el:[data-cueline='send']}}.
 ```
 
-Different `when` keys use AND semantics; arrays within a key use OR semantics. Supply host values with `setContext({ role: 'host' })`. Cueline calculates the built-in `viewport` value automatically.
+Different `when` keys use AND semantics; arrays within a key use OR semantics. Supply application values with `setContext({ role: 'admin' })`. Cueline calculates the built-in `viewport` value automatically.
 
 ### Localization
 
@@ -140,7 +142,7 @@ const cueline = createCueline({ locale: 'ru' });
 cueline.setLocale('en'); // switches labels immediately, including an active tour
 ```
 
-Tour content stays in the host application's i18n layer. Prefix strings with `$t:` and pass `resolveText`; the playground shows a complete English/Russian setup where the language selector re-resolves an active tour without restarting it.
+Tour content stays in your application's i18n layer. Prefix strings with `$t:` and pass `resolveText`; the playground shows a complete English/Russian setup where the language selector re-resolves an active tour without restarting it.
 
 ```yaml
 steps:
@@ -161,7 +163,7 @@ UI tokens:
 - `{{kbd:Ctrl+Enter}}`
 - `{{badge:NEW}}`
 - `{{link:Rules|#rules}}` and `{{link:Open|action:openRules}}`
-- `{{icon:settings}}` from the host icon registry
+- `{{icon:settings}}` from the application icon registry
 - `{{icon-of:selector}}` for a sanitized clone of a live SVG
 - `{{el:selector}}` for a style sample of a live element
 
@@ -187,7 +189,7 @@ Import `@cueline/core/style.css`. All classes use the `.cl-*` prefix, variables 
 
 For a custom card, pass `renderPopover` in the engine options. Cueline still owns targeting, scrolling, the spotlight mask, geometry, and step state while your renderer owns the popover content.
 
-Step transitions are sequenced rather than swapped instantly. The previous popover fades out for 90 ms, the spotlight mask and smooth scroll settle while the new popover stays invisible, then the new popover fades in for 120 ms at its final position. `prefers-reduced-motion: reduce` and `animation: 'none'` skip the sequence.
+Step transitions are sequenced rather than swapped instantly. The previous popover fades out for 50 ms, the spotlight mask morphs over 180 ms and smooth scrolling settles while the new popover stays invisible, then the new popover fades in for 80 ms at its final position. A typical step change completes in about 250 ms. `prefers-reduced-motion: reduce` and `animation: 'none'` skip the sequence.
 
 ## Development
 
@@ -199,7 +201,7 @@ pnpm --filter @cueline/playground dev
 
 `pnpm check` runs TypeScript, Vitest, all builds, the core size limit, and dependency/DOM safety boundary checks. Tests cover free-space geometry, mobile docking, XSS payloads, SVG sanitization, SSR imports, and versioned `onlyNew` tours.
 
-The playground includes general and host-only YAML tours, multiple targets, nested scrolling, live SVG cloning, and element style sampling.
+The playground includes onboarding, role-specific, interactive, and state-lab tours: multiple targets, nested scrolling, live SVG cloning, element style sampling, late targets, missing-target fallbacks, media, and every animation mode.
 
 ## Roadmap
 
