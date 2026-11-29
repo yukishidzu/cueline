@@ -277,18 +277,24 @@ class CuelineEngine implements Cueline {
     this.overlay.root.style.pointerEvents = this.settings.allowInteraction ? 'none' : 'auto';
     await this.runVisualTransition(primary, this.settings.animation, animateSequence, run);
     if (run !== this.run || !this.active) return;
-    const title = this.renderPopover(step, index, animateSequence);
+    const title = this.renderPopover(step, index, true);
     this.transitioning = animateSequence && Boolean(this.popover);
     this.bindInteractionGuard();
+    await this.fitPopover(run, animateSequence);
+    if (run !== this.run || !this.active) return;
     this.trackGeometry();
     this.updateGeometry();
     if (!this.previewing) {
       this.progress = { ...this.progress, seenStepIds: [...new Set([...this.progress.seenStepIds, step.id])] };
       await this.storage.set(tour.id, this.progress);
     }
-    if (this.transitioning && this.popover) {
-      await this.nextFrame();
-      if (run !== this.run || !this.active || !this.popover) return;
+    if (this.popover) {
+      if (animateSequence) {
+        await this.nextFrame();
+        if (run !== this.run || !this.active || !this.popover) return;
+      } else {
+        this.popover.classList.add('cl-instant');
+      }
       this.popover.classList.remove('cl-awaiting-reveal');
       this.popover.focus({ preventScroll: true });
     }
@@ -355,7 +361,7 @@ class CuelineEngine implements Cueline {
     await Promise.all([scrolling, fading]);
   }
 
-  private scrollAndWait(primary: Element, run: number): Promise<void> {
+  private watchScroll(run: number): Promise<void> {
     return new Promise((resolve) => {
       let last = performance.now();
       let settled = false;
@@ -383,8 +389,77 @@ class CuelineEngine implements Cueline {
       timeout = window.setTimeout(finish, animationDurations.scrollMax);
       window.addEventListener('scroll', onScroll, true);
       document.addEventListener('scrollend', onScrollEnd, true);
-      primary.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
     });
+  }
+
+  private scrollAndWait(primary: Element, run: number): Promise<void> {
+    const scrolling = this.watchScroll(run);
+    primary.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    return scrolling;
+  }
+
+  private followScroll(scrolling: Promise<void>, run: number): Promise<void> {
+    let done = false;
+    void scrolling.then(() => {
+      done = true;
+    });
+    return new Promise((resolve) => {
+      const tick = () => {
+        if (run !== this.run) {
+          resolve();
+          return;
+        }
+        this.overlay?.render(this.measureTargets());
+        if (done) {
+          resolve();
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  private fitScrollDelta(rects: Rect[], naturalHeight: number): number {
+    if (!rects.length) return 0;
+    const placement = this.settings.placement;
+    if (placement === 'left' || placement === 'right' || placement === 'center') return 0;
+    const viewport = window.innerHeight;
+    const top = Math.min(...rects.map((rect) => rect.y));
+    const bottom = Math.max(...rects.map((rect) => rect.y + rect.height));
+    const needed = naturalHeight + 26;
+    const maximum = Math.max(0, document.documentElement.scrollHeight - viewport);
+    const current = window.scrollY;
+    const side = (candidate: 'top' | 'bottom') => {
+      const raw = candidate === 'top'
+        ? Math.min(0, top - needed)
+        : Math.max(0, bottom - (viewport - needed));
+      const target = Math.max(0, Math.min(maximum, current + raw));
+      const delta = target - current;
+      const space = candidate === 'top' ? top - delta : viewport - (bottom - delta);
+      return { delta, fits: space >= needed };
+    };
+    if (placement === 'top' || placement === 'bottom') return side(placement).delta;
+    const candidates = [side('top'), side('bottom')];
+    const fitting = candidates.filter((candidate) => candidate.fits).sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta));
+    if (fitting.length) return fitting[0]!.delta;
+    return Math.abs(candidates[0]!.delta) <= Math.abs(candidates[1]!.delta) ? candidates[0]!.delta : candidates[1]!.delta;
+  }
+
+  private async fitPopover(run: number, animated: boolean): Promise<void> {
+    if (!this.popover) return;
+    this.popover.style.maxHeight = '';
+    const naturalHeight = this.popover.offsetHeight || 180;
+    const delta = this.fitScrollDelta(this.measureTargets(), naturalHeight);
+    if (!delta) return;
+    if (!animated) {
+      window.scrollBy({ top: delta, behavior: 'auto' });
+      this.overlay?.render(this.measureTargets());
+      return;
+    }
+    const scrolling = this.watchScroll(run);
+    window.scrollBy({ top: delta, behavior: 'smooth' });
+    await this.followScroll(scrolling, run);
   }
 
   private nextFrame(): Promise<void> {

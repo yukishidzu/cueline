@@ -60,6 +60,10 @@
     pointer-events: none;
   }
 
+  .cl-popover.cl-instant {
+    transition: none;
+  }
+
   .cl-popover[data-theme="dark"] {
     --cl-surface: #282727;
     --cl-text: #eeeae6;
