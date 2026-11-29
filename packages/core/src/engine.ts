@@ -31,6 +31,11 @@ const dictionaries: Record<'en' | 'ru', Required<TourLabels>> = {
   ru: { next: 'Далее', prev: 'Назад', skip: 'Пропустить', done: 'Готово' },
 };
 
+const announcements: Record<'en' | 'ru', (step: number, total: number, title: string) => string> = {
+  en: (step, total, title) => `Step ${step} of ${total}: ${title}`,
+  ru: (step, total, title) => `Шаг ${step} из ${total}: ${title}`,
+};
+
 const editable = (element: Element | null) =>
   element?.matches('input, textarea, select, [contenteditable="true"]') ?? false;
 
@@ -54,6 +59,7 @@ class CuelineEngine implements Cueline {
   private cleanupStep: Array<() => void> = [];
   private previousFocus: HTMLElement | null = null;
   private progress: TourProgress = { completedVersion: 0, seenStepIds: [] };
+  private previewing = false;
   private run = 0;
   private frame = 0;
   private keyboardCleanup: (() => void) | null = null;
@@ -94,19 +100,20 @@ class CuelineEngine implements Cueline {
     this.progress = await this.storage.get(tourId) ?? { completedVersion: 0, seenStepIds: [] };
     this.onlyNewSince = options.onlyNew ? this.progress.completedVersion : 0;
     if (options.onlyNew && this.progress.completedVersion >= tour.version) return false;
-    return this.begin(tour, options.stepIndex ?? 0);
+    return this.begin(tour, options.stepIndex ?? 0, false);
   }
 
   async preview(config: TourConfig, stepIndex = 0): Promise<boolean> {
     if (typeof window === 'undefined') return false;
     this.onlyNewSince = 0;
     this.progress = { completedVersion: 0, seenStepIds: [] };
-    return this.begin(config, stepIndex);
+    return this.begin(config, stepIndex, true);
   }
 
-  private async begin(tour: TourConfig, stepIndex: number): Promise<boolean> {
+  private async begin(tour: TourConfig, stepIndex: number, previewing: boolean): Promise<boolean> {
     this.stop();
     this.destroyed = false;
+    this.previewing = previewing;
     this.active = tour;
     this.index = -1;
     this.run++;
@@ -137,9 +144,10 @@ class CuelineEngine implements Cueline {
 
   async skip(): Promise<void> {
     if (!this.active) return;
-    const tourId = this.active.id;
-    this.progress = { ...this.progress, dismissedAt: Date.now() };
-    await this.storage.set(tourId, this.progress);
+    if (!this.previewing) {
+      this.progress = { ...this.progress, dismissedAt: Date.now() };
+      await this.storage.set(this.active.id, this.progress);
+    }
     this.finish('skip');
   }
 
@@ -152,8 +160,10 @@ class CuelineEngine implements Cueline {
   private async complete(): Promise<void> {
     if (!this.active) return;
     const tour = this.active;
-    this.progress = { ...this.progress, completedVersion: Math.max(this.progress.completedVersion, tour.version) };
-    await this.storage.set(tour.id, this.progress);
+    if (!this.previewing) {
+      this.progress = { ...this.progress, completedVersion: Math.max(this.progress.completedVersion, tour.version) };
+      await this.storage.set(tour.id, this.progress);
+    }
     this.finish('complete');
   }
 
@@ -170,6 +180,7 @@ class CuelineEngine implements Cueline {
     this.keyboardCleanup = null;
     this.active = null;
     this.index = -1;
+    this.previewing = false;
     if (this.previousFocus?.isConnected) this.previousFocus.focus();
     this.previousFocus = null;
     this.emit({ type, tourId });
@@ -222,7 +233,7 @@ class CuelineEngine implements Cueline {
     const primaryIndex = Math.max(0, this.targetConfigs.findIndex((target) => target.primary));
     const primary = this.targets[primaryIndex];
     if (primary) {
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       primary.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center', inline: 'center' });
     }
     if (!this.overlay) {
@@ -232,10 +243,13 @@ class CuelineEngine implements Cueline {
     }
     this.overlay.root.style.pointerEvents = this.settings.allowInteraction ? 'none' : 'auto';
     this.renderPopover(step, index);
+    this.bindInteractionGuard();
     this.trackGeometry();
     this.updateGeometry(this.settings.animation);
-    this.progress = { ...this.progress, seenStepIds: [...new Set([...this.progress.seenStepIds, step.id])] };
-    await this.storage.set(tour.id, this.progress);
+    if (!this.previewing) {
+      this.progress = { ...this.progress, seenStepIds: [...new Set([...this.progress.seenStepIds, step.id])] };
+      await this.storage.set(tour.id, this.progress);
+    }
     this.emit({ type: 'step', tourId: tour.id, step, stepIndex: index });
   }
 
@@ -289,6 +303,7 @@ class CuelineEngine implements Cueline {
     this.popover = popover;
     popover.classList.add('cl-popover');
     popover.dataset.theme = this.resolveTheme();
+    popover.style.zIndex = String((this.options.zIndex ?? 9990) + 1);
     popover.tabIndex = -1;
     popover.setAttribute('role', 'dialog');
     popover.setAttribute('aria-modal', String(!this.settings.allowInteraction));
@@ -301,7 +316,8 @@ class CuelineEngine implements Cueline {
       this.liveRegion.setAttribute('aria-atomic', 'true');
       document.body.append(this.liveRegion);
     }
-    this.liveRegion.textContent = `Step ${index + 1} of ${tour.steps.length}: ${title}`;
+    const locale = this.options.locale ?? tour.locale ?? 'en';
+    this.liveRegion.textContent = announcements[locale](index + 1, tour.steps.length, title);
   }
 
   private defaultPopover(
@@ -369,6 +385,25 @@ class CuelineEngine implements Cueline {
       ...(this.options.icons ? { icons: this.options.icons } : {}),
       warn: (message: string) => this.warn(message),
     };
+  }
+
+  private bindInteractionGuard(): void {
+    if (!this.settings.allowInteraction) return;
+    const guard = (event: Event) => {
+      const node = event.target;
+      if (!(node instanceof Node)) return;
+      if (this.popover?.contains(node)) return;
+      if (this.targets.some((target) => target === node || target.contains(node))) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.type === 'pointerdown' && this.settings.backdropClick === 'close') void this.skip();
+    };
+    document.addEventListener('pointerdown', guard, true);
+    document.addEventListener('click', guard, true);
+    this.cleanupStep.push(() => {
+      document.removeEventListener('pointerdown', guard, true);
+      document.removeEventListener('click', guard, true);
+    });
   }
 
   private trackGeometry(): void {
@@ -458,15 +493,19 @@ class CuelineEngine implements Cueline {
     const marker = `${root.dataset.theme ?? ''} ${root.className}`;
     if (/dark/i.test(marker)) return 'dark';
     if (/light/i.test(marker)) return 'light';
-    const bodyStyle = getComputedStyle(document.body);
-    if (bodyStyle.colorScheme === 'dark') return 'dark';
-    if (bodyStyle.colorScheme === 'light') return 'light';
-    const match = bodyStyle.backgroundColor.match(/[\d.]+/g)?.map(Number);
-    if (match && match.length >= 3) {
-      const luminance = (0.2126 * match[0]! + 0.7152 * match[1]! + 0.0722 * match[2]!) / 255;
+    const styles = [getComputedStyle(document.body), getComputedStyle(document.documentElement)];
+    for (const style of styles) {
+      if (style.colorScheme === 'dark') return 'dark';
+      if (style.colorScheme === 'light') return 'light';
+    }
+    for (const style of styles) {
+      const channels = style.backgroundColor.match(/rgba?\(([^)]+)\)/)?.[1]?.split(',').map(Number);
+      if (!channels || channels.length < 3 || channels.some(Number.isNaN)) continue;
+      if ((channels[3] ?? 1) === 0) continue;
+      const luminance = (0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!) / 255;
       return luminance < 0.5 ? 'dark' : 'light';
     }
-    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   setContext(context: Partial<CuelineContext>): void {

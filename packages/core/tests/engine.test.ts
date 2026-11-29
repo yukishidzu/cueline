@@ -100,4 +100,75 @@ describe('Cueline engine', () => {
     expect(document.querySelector('.cl-popover')?.getAttribute('data-placement')).toBe('center');
     cueline.destroy();
   });
+
+  it('previews a configuration without touching stored progress', async () => {
+    target('one');
+    target('two');
+    const progress: TourProgress = { completedVersion: 1, seenStepIds: ['one'] };
+    const set = vi.fn();
+    const cueline = createCueline({ storage: { get: () => progress, set, remove: vi.fn() } });
+    expect(await cueline.preview(tour())).toBe(true);
+    await cueline.next();
+    await cueline.next();
+    expect(cueline.getState().isRunning).toBe(false);
+    expect(set).not.toHaveBeenCalled();
+    expect(progress).toEqual({ completedVersion: 1, seenStepIds: ['one'] });
+    cueline.destroy();
+  });
+
+  it('limits interaction to spotlighted elements and the popover when allowInteraction is true', async () => {
+    const one = target('one');
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    const insideClick = vi.fn();
+    const outsideClick = vi.fn();
+    one.addEventListener('click', insideClick);
+    outside.addEventListener('click', outsideClick);
+    const cueline = createCueline();
+    cueline.register(tour({
+      steps: [{ id: 'one', target: '#one', title: '', body: '', allowInteraction: true }],
+    }));
+    await cueline.start('welcome');
+    outside.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(outsideClick).not.toHaveBeenCalled();
+    one.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(insideClick).toHaveBeenCalled();
+    expect(document.querySelector('.cl-popover')?.getAttribute('aria-modal')).toBe('false');
+    cueline.destroy();
+  });
+
+  it('keeps the popover above a custom overlay z-index', async () => {
+    target('one');
+    const cueline = createCueline({ zIndex: 20000 });
+    cueline.register(tour({ steps: [{ id: 'one', target: '#one', title: '', body: '' }] }));
+    await cueline.start('welcome');
+    expect((document.querySelector('.cl-popover') as HTMLElement).style.zIndex).toBe('20001');
+    expect((document.querySelector('.cl-root') as HTMLElement).style.getPropertyValue('--cl-z-index')).toBe('20000');
+    cueline.destroy();
+  });
+
+  it('announces step changes in the configured locale', async () => {
+    target('one');
+    const cueline = createCueline({ locale: 'ru' });
+    cueline.register(tour({ steps: [{ id: 'one', target: '#one', title: 'Поле', body: '' }] }));
+    await cueline.start('welcome');
+    expect(document.querySelector('.cl-sr-only')?.textContent).toBe('Шаг 1 из 1: Поле');
+    cueline.destroy();
+  });
+
+  it('uses the document background when the body background is transparent', async () => {
+    target('one');
+    const style = (element: Element) => ({
+      backgroundColor: element === document.body ? 'rgba(0, 0, 0, 0)' : 'rgb(255, 255, 255)',
+      colorScheme: 'normal',
+      borderTopLeftRadius: '0px',
+    }) as CSSStyleDeclaration;
+    const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => style(element as Element));
+    const cueline = createCueline();
+    cueline.register(tour({ steps: [{ id: 'one', target: '#one', title: '', body: '' }] }));
+    await cueline.start('welcome');
+    expect(document.querySelector('.cl-popover')?.getAttribute('data-theme')).toBe('light');
+    spy.mockRestore();
+    cueline.destroy();
+  });
 });
