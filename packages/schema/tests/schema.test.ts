@@ -18,12 +18,12 @@ describe('tourConfigSchema', () => {
     const tour = parseTourConfig({
       ...minimalTour,
       steps: [{
-        id: 'claims',
+        id: 'collaboration',
         targets: [
-          { selector: '#chat', primary: true },
+          { selector: '#activity', primary: true },
           { selector: '#team', padding: 8 },
         ],
-        when: { role: ['host', 'captain'], viewport: 'desktop' },
+        when: { role: ['admin', 'manager'], viewport: 'desktop' },
       }],
     });
     expect(tour.steps[0]?.targets).toHaveLength(2);

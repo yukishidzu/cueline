@@ -3,10 +3,10 @@ import { isStepEligible, matchesRoute, matchesWhen } from '../src/conditions';
 
 describe('conditions and routes', () => {
   it('combines keys with AND and arrays with OR', () => {
-    const when = { role: ['host', 'captain'], viewport: 'desktop' };
-    expect(matchesWhen(when, { role: 'host' }, 'desktop')).toBe(true);
-    expect(matchesWhen(when, { role: 'operative' }, 'desktop')).toBe(false);
-    expect(matchesWhen(when, { role: 'host' }, 'mobile')).toBe(false);
+    const when = { role: ['admin', 'manager'], viewport: 'desktop' };
+    expect(matchesWhen(when, { role: 'admin' }, 'desktop')).toBe(true);
+    expect(matchesWhen(when, { role: 'member' }, 'desktop')).toBe(false);
+    expect(matchesWhen(when, { role: 'admin' }, 'mobile')).toBe(false);
   });
 
   it('selects only steps introduced after the completed version', () => {

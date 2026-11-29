@@ -6,8 +6,8 @@ import { installCuelineBridge } from '../src/devtools';
 describe('Bridge v1', () => {
   it('exposes tours, metadata, state, and subscriptions', async () => {
     const cueline = createCueline({
-      context: { role: 'host' },
-      contextSchema: [{ key: 'role', values: ['host', 'operative'] }],
+      context: { role: 'admin' },
+      contextSchema: [{ key: 'role', values: ['admin', 'member'] }],
       actions: { openRules: vi.fn() },
     });
     cueline.register({ id: 'welcome', version: 1, mode: 'tour', steps: [{ id: 'one', title: '', body: '' }] });
@@ -16,7 +16,7 @@ describe('Bridge v1', () => {
     expect(bridge.protocolVersion).toBe(1);
     expect(bridge.getRegisteredTours()[0]?.id).toBe('welcome');
     expect(bridge.getHostMetadata()).toMatchObject({
-      currentContext: { role: 'host' },
+      currentContext: { role: 'admin' },
       registeredActions: ['openRules'],
     });
     const listener = vi.fn();
