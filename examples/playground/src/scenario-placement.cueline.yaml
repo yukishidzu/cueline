@@ -3,16 +3,31 @@ id: scenario-placement
 version: 1
 mode: tour
 defaults:
-  padding: 8
+  padding: 4
   animation: morph
 steps:
   - id: automatic
-    target: "[data-cueline='zone-a']"
+    target: "[data-cueline='placement-target']"
     placement: auto
     title: "$t:tour.scenario.placement.auto.title"
     body: "$t:tour.scenario.placement.auto.body"
   - id: forced-right
-    target: "[data-cueline='zone-a']"
+    target: "[data-cueline='placement-target']"
     placement: right
     title: "$t:tour.scenario.placement.right.title"
     body: "$t:tour.scenario.placement.right.body"
+  - id: forced-left
+    target: "[data-cueline='placement-target']"
+    placement: left
+    title: "$t:tour.scenario.placement.left.title"
+    body: "$t:tour.scenario.placement.left.body"
+  - id: forced-top
+    target: "[data-cueline='placement-target']"
+    placement: top
+    title: "$t:tour.scenario.placement.top.title"
+    body: "$t:tour.scenario.placement.top.body"
+  - id: forced-bottom
+    target: "[data-cueline='placement-target']"
+    placement: bottom
+    title: "$t:tour.scenario.placement.bottom.title"
+    body: "$t:tour.scenario.placement.bottom.body"

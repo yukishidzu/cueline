@@ -53,6 +53,8 @@ const en = {
   labInputPlaceholder: 'Type a test note…',
   labAction: 'Run check',
   labActionDone: 'Checked',
+  labPlacementTitle: 'Placement anchor',
+  labPlacementText: 'The placement scenario pins the card to each side of this block.',
   zones: [
     { title: 'Activation', value: '68%', text: 'New workspaces reaching first value.' },
     { title: 'Retention', value: '42%', text: 'Teams active after 30 days.' },
@@ -60,7 +62,7 @@ const en = {
   ],
   scenarios: [
     { tag: 'MULTI-TARGET', meta: '2 steps', title: 'Three regions, then one', text: 'Watch the mask morph from three cutouts to a single primary target.' },
-    { tag: 'LAYOUT', meta: '2 steps', title: 'Automatic vs forced', text: 'Compare free-space placement with an explicit placement: right.' },
+    { tag: 'LAYOUT', meta: '5 steps', title: 'Auto and four sides', text: 'Compare automatic free space with explicit top, bottom, left, and right placement.' },
     { tag: 'ASYNC', meta: '2 steps', title: 'Late target', text: 'Mount the target after the step starts and wait for it with waitForTargetMs.' },
     { tag: 'FALLBACK', meta: '3 steps', title: 'Skip, center, recover', text: 'See a skipped step, a centered fallback, and a return to real targeting.' },
     { tag: 'MEDIA', meta: '2 steps', title: 'Aspect ratio', text: 'Switch the same safe image between 16/9 and 1/1 layouts.' },
@@ -121,6 +123,8 @@ const ru: typeof en = {
   labInputPlaceholder: 'Введите тестовую заметку…',
   labAction: 'Проверить',
   labActionDone: 'Проверено',
+  labPlacementTitle: 'Якорь позиционирования',
+  labPlacementText: 'Сценарий позиционирования закрепляет карточку с каждой стороны этого блока.',
   zones: [
     { title: 'Активация', value: '68%', text: 'Новые пространства, дошедшие до первой ценности.' },
     { title: 'Удержание', value: '42%', text: 'Команды, активные через 30 дней.' },
@@ -128,7 +132,7 @@ const ru: typeof en = {
   ],
   scenarios: [
     { tag: 'МУЛЬТИ-ЦЕЛЬ', meta: '2 шага', title: 'Три области, затем одна', text: 'Посмотрите, как маска морфится из трёх вырезов в одну primary-цель.' },
-    { tag: 'РАСКЛАДКА', meta: '2 шага', title: 'Авто и принудительно', text: 'Сравните свободное позиционирование с явным placement: right.' },
+    { tag: 'РАСКЛАДКА', meta: '5 шагов', title: 'Авто и четыре стороны', text: 'Сравните авто-поиск свободного места с явными top, bottom, left и right.' },
     { tag: 'АСИНХРОННОСТЬ', meta: '2 шага', title: 'Поздняя цель', text: 'Смонтируйте цель после старта шага и дождитесь её через waitForTargetMs.' },
     { tag: 'ФОЛБЭК', meta: '3 шага', title: 'Пропуск, центр, возврат', text: 'Увидьте пропущенный шаг, центрированный фолбэк и возврат к реальной цели.' },
     { tag: 'МЕДИА', meta: '2 шага', title: 'Соотношение сторон', text: 'Переключите одно безопасное изображение между 16/9 и 1/1.' },
@@ -175,10 +179,19 @@ const tourEn: Record<string, string> = {
     'The same tour morphs from three cutouts to one without rebuilding the page.',
   'tour.scenario.placement.auto.title': 'Automatic placement',
   'tour.scenario.placement.auto.body':
-    'Free-space search picks a clean side for this card.',
-  'tour.scenario.placement.right.title': 'Forced to the right',
+    'Free-space search picks a clean side around the anchor.\nNo target is covered by the card.',
+  'tour.scenario.placement.right.title': 'Forced right',
   'tour.scenario.placement.right.body':
-    'The config now demands `placement: right`, overriding automatic search.\nOn narrow screens it still docks instead.',
+    'The config demands `placement: right`.\nThe card stays outside the anchor rectangle.',
+  'tour.scenario.placement.left.title': 'Forced left',
+  'tour.scenario.placement.left.body':
+    '`placement: left` pins the card to the other side of the same anchor.',
+  'tour.scenario.placement.top.title': 'Forced top',
+  'tour.scenario.placement.top.body':
+    '`placement: top` uses the space above the anchor.\nThe spotlight stays fully visible.',
+  'tour.scenario.placement.bottom.title': 'Forced bottom',
+  'tour.scenario.placement.bottom.body':
+    '`placement: bottom` uses the space below.\nIf that side has no room, the engine docks instead of covering the target.',
   'tour.scenario.late.wait.title': 'Waiting for a late target',
   'tour.scenario.late.wait.body':
     'The target mounts after the step starts.\n`waitForTargetMs` keeps the step pending until it appears, then the mask and card are revealed.',
@@ -245,10 +258,19 @@ const tourRu: typeof tourEn = {
     'Тот же тур морфит из трёх вырезов в один, не перестраивая страницу.',
   'tour.scenario.placement.auto.title': 'Автоматическое позиционирование',
   'tour.scenario.placement.auto.body':
-    'Поиск свободного места выбирает чистую сторону для этой карточки.',
+    'Поиск свободного места выбирает чистую сторону вокруг якоря.\nНи одна цель не перекрывается карточкой.',
   'tour.scenario.placement.right.title': 'Принудительно справа',
   'tour.scenario.placement.right.body':
-    'Конфиг требует `placement: right` и переопределяет авто-поиск.\nНа узких экранах карточка всё равно уходит в dock.',
+    'Конфиг требует `placement: right`.\nКарточка остаётся снаружи прямоугольника якоря.',
+  'tour.scenario.placement.left.title': 'Принудительно слева',
+  'tour.scenario.placement.left.body':
+    '`placement: left` закрепляет карточку с другой стороны того же якоря.',
+  'tour.scenario.placement.top.title': 'Принудительно сверху',
+  'tour.scenario.placement.top.body':
+    '`placement: top` использует место над якорем.\nСпотлайт остаётся полностью видимым.',
+  'tour.scenario.placement.bottom.title': 'Принудительно снизу',
+  'tour.scenario.placement.bottom.body':
+    '`placement: bottom` использует место под якорем.\nЕсли места нет, движок уходит в dock, а не перекрывает цель.',
   'tour.scenario.late.wait.title': 'Ожидание поздней цели',
   'tour.scenario.late.wait.body':
     'Цель монтируется после старта шага.\n`waitForTargetMs` держит шаг в ожидании, а затем показывает маску и карточку.',

@@ -3,7 +3,7 @@ id: workspace-update
 version: 2
 mode: tour
 defaults:
-  padding: 8
+  padding: 4
   waitForTargetMs: 500
 steps:
   - id: support

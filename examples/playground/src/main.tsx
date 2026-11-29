@@ -121,6 +121,11 @@ function StateLab({ locale }: { locale: Locale }) {
         </div>
       </div>
       <p className="lab-note">{copy.labNote}</p>
+      <div className="lab-anchor" data-cueline="placement-target">
+        <span className="lab-tag">{copy.scenarios[1]?.tag}</span>
+        <strong>{copy.labPlacementTitle}</strong>
+        <p>{copy.labPlacementText}</p>
+      </div>
       <div className="lab-grid">
         {copy.scenarios.map((scenario, index) => (
           <article className="lab-card" key={scenario.title}>

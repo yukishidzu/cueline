@@ -3,7 +3,7 @@ id: scenario-interactive
 version: 1
 mode: tour
 defaults:
-  padding: 10
+  padding: 4
   animation: fade
 steps:
   - id: input

@@ -3,7 +3,7 @@ id: scenario-media
 version: 1
 mode: tour
 defaults:
-  padding: 8
+  padding: 4
   animation: morph
 steps:
   - id: wide

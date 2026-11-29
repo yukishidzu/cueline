@@ -3,7 +3,7 @@ id: scenario-late
 version: 1
 mode: tour
 defaults:
-  padding: 8
+  padding: 4
   animation: morph
 steps:
   - id: waiting
@@ -16,6 +16,6 @@ steps:
       - selector: "[data-cueline='late']"
         primary: true
       - selector: "[data-cueline='zone-a']"
-        padding: 10
+        padding: 4
     title: "$t:tour.scenario.late.join.title"
     body: "$t:tour.scenario.late.join.body"

@@ -15,7 +15,7 @@ steps:
       - selector: "[data-cueline='activity']"
         primary: true
       - selector: "[data-cueline='progress']"
-        padding: 8
+        padding: 4
     title: "$t:tour.welcome.activity.title"
     body: "$t:tour.welcome.activity.body"
   - id: zones
@@ -23,9 +23,9 @@ steps:
       - selector: "[data-cueline='zone-a']"
         primary: true
       - selector: "[data-cueline='zone-b']"
-        padding: 10
+        padding: 4
       - selector: "[data-cueline='zone-c']"
-        padding: 10
+        padding: 4
     title: "$t:tour.welcome.zones.title"
     body: "$t:tour.welcome.zones.body"
   - id: media
