@@ -34,6 +34,31 @@ const overlap = (a: Rect, b: Rect) =>
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
+export interface DockFit {
+  side: 'top' | 'bottom';
+  y: number;
+  height: number;
+}
+
+export function fitDockPosition(
+  targets: Rect[],
+  viewport: { width: number; height: number },
+  naturalHeight: number,
+): DockFit | null {
+  if (!targets.length) return null;
+  const topSpace = Math.min(...targets.map((target) => target.y)) - 24;
+  const bottomSpace = viewport.height - Math.max(...targets.map((target) => target.y + target.height)) - 24;
+  const free = Math.max(topSpace, bottomSpace);
+  if (free < 120) return null;
+  const height = Math.min(naturalHeight, free);
+  const side = topSpace >= bottomSpace ? 'top' : 'bottom';
+  return {
+    side,
+    height,
+    y: side === 'top' ? 12 : viewport.height - height - 12,
+  };
+}
+
 export function findPopoverPosition(input: PositionInput): PositionResult {
   const { viewport, popover, targets, placement = 'auto', previous } = input;
   const width = Math.min(popover.width, viewport.width - margin * 2);

@@ -1,6 +1,6 @@
 import type { StepDefaults, TourConfig, TourLabels, TourStep, TourTarget } from '@cueline/schema';
 import { getViewport, isStepEligible, matchesRoute } from './conditions';
-import { findPopoverPosition } from './geometry';
+import { findPopoverPosition, fitDockPosition } from './geometry';
 import type { Rect } from './geometry';
 import { animationDurations, SpotlightOverlay } from './overlay';
 import { createLocalStorageAdapter } from './storage';
@@ -17,7 +17,7 @@ import type {
 
 const libraryDefaults: Required<StepDefaults> = {
   placement: 'auto',
-  padding: 6,
+  padding: 4,
   radius: 'auto',
   animation: 'morph',
   backdropClick: 'ignore',
@@ -607,6 +607,7 @@ class CuelineEngine implements Cueline {
 
   private updateGeometry(): void {
     if (!this.popover || !this.active) return;
+    this.popover.style.maxHeight = '';
     const rects = this.measureTargets();
     this.overlay?.render(rects);
     const primaryIndex = Math.max(0, this.targetConfigs.findIndex((target) => target.primary));
@@ -618,6 +619,21 @@ class CuelineEngine implements Cueline {
       placement: this.settings.placement,
       previous: { x: Number.parseFloat(this.popover.style.left) || 0, y: Number.parseFloat(this.popover.style.top) || 0 },
     });
+    if (position.docked) {
+      const naturalHeight = this.popover.offsetHeight || 180;
+      const fit = fitDockPosition(rects, { width: window.innerWidth, height: window.innerHeight }, naturalHeight);
+      if (fit) {
+        this.popover.style.maxHeight = fit.height < naturalHeight ? `${fit.height}px` : '';
+        this.popover.dataset.dockSide = fit.side;
+        position.y = fit.y;
+      } else {
+        this.popover.style.maxHeight = '';
+        this.popover.dataset.dockSide = 'bottom';
+      }
+    } else {
+      this.popover.style.maxHeight = '';
+      delete this.popover.dataset.dockSide;
+    }
     this.popover.classList.toggle('cl-docked', position.docked);
     this.popover.style.left = `${position.x}px`;
     this.popover.style.top = `${position.y}px`;
