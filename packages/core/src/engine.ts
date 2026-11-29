@@ -417,7 +417,11 @@ class CuelineEngine implements Cueline {
       if (this.popover) resize.observe(this.popover);
       this.cleanupStep.push(() => resize.disconnect());
     }
-    const mutation = new MutationObserver(schedule);
+    const mutation = new MutationObserver((records) => {
+      const popover = this.popover;
+      if (popover && records.every((record) => record.target === popover || popover.contains(record.target))) return;
+      schedule();
+    });
     mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
     window.addEventListener('resize', schedule, { passive: true });
     window.addEventListener('scroll', schedule, { capture: true, passive: true });
@@ -477,7 +481,7 @@ class CuelineEngine implements Cueline {
         } else if (event.shiftKey && (document.activeElement === focusable[0] || document.activeElement === this.popover)) {
           event.preventDefault();
           focusable.at(-1)?.focus();
-        } else if (!event.shiftKey && document.activeElement === focusable.at(-1)) {
+        } else if (!event.shiftKey && (document.activeElement === this.popover || document.activeElement === focusable.at(-1))) {
           event.preventDefault();
           focusable[0]?.focus();
         }

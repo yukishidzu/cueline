@@ -147,6 +147,20 @@ describe('Cueline engine', () => {
     cueline.destroy();
   });
 
+  it('keeps Tab inside the popover when interaction is blocked', async () => {
+    target('one');
+    const cueline = createCueline();
+    cueline.register(tour({ steps: [{ id: 'one', target: '#one', title: '', body: '' }] }));
+    await cueline.start('welcome');
+    const popover = document.querySelector('.cl-popover') as HTMLElement;
+    expect(document.activeElement).toBe(popover);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(document.activeElement?.className).toBe('cl-skip');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    expect(document.activeElement?.className).toBe('cl-next');
+    cueline.destroy();
+  });
+
   it('announces step changes in the configured locale', async () => {
     target('one');
     const cueline = createCueline({ locale: 'ru' });

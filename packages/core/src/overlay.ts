@@ -57,7 +57,7 @@ export class SpotlightOverlay {
       this.draw(rects);
       return;
     }
-    const from = rects.map((rect, index) => previous[index] ?? previous[0] ?? {
+    const from = rects.map((rect, index) => previous[index] ?? {
       x: rect.x + rect.width / 2,
       y: rect.y + rect.height / 2,
       width: 0,
