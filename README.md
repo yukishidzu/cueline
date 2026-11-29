@@ -189,7 +189,7 @@ Import `@cueline/core/style.css`. All classes use the `.cl-*` prefix, variables 
 
 For a custom card, pass `renderPopover` in the engine options. Cueline still owns targeting, scrolling, the spotlight mask, geometry, and step state while your renderer owns the popover content.
 
-Step transitions are sequenced rather than swapped instantly. The previous popover fades out for 50 ms, the spotlight mask morphs over 180 ms and smooth scrolling settles while the new popover stays invisible, then the new popover fades in for 80 ms at its final position. A typical step change completes in about 250 ms. `prefers-reduced-motion: reduce` and `animation: 'none'` skip the sequence.
+Step transitions are strictly sequenced. The previous popover fades out completely for 50 ms; only then do smooth scrolling and the mask morph start, running together while no popover exists in the DOM. The next popover is created after both finish and fades in for 80 ms at its final position. A typical step change completes in about 250 ms. `prefers-reduced-motion: reduce` and `animation: 'none'` skip the sequence.
 
 ## Development
 
@@ -201,7 +201,16 @@ pnpm --filter @cueline/playground dev
 
 `pnpm check` runs TypeScript, Vitest, all builds, the core size limit, and dependency/DOM safety boundary checks. Tests cover free-space geometry, mobile docking, XSS payloads, SVG sanitization, SSR imports, and versioned `onlyNew` tours.
 
-The playground includes onboarding, role-specific, interactive, and state-lab tours: multiple targets, nested scrolling, live SVG cloning, element style sampling, late targets, missing-target fallbacks, media, and every animation mode.
+The playground runs one six-step product tour across the whole page plus six self-contained lab scenarios:
+
+- three-target spotlight collapsing to one;
+- automatic versus forced placement;
+- a late target that mounts after the step starts;
+- skip, centered fallback, and recovery from a missing target;
+- 16/9 and 1/1 media;
+- interactive input and a real host button.
+
+It also includes role-specific versioned updates, nested scrolling, live SVG cloning, element style sampling, English/Russian switching, and every animation mode.
 
 ## Roadmap
 
