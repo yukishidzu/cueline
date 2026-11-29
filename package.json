@@ -1,0 +1,23 @@
+{
+  "name": "cueline-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.17.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "pnpm --recursive build",
+    "typecheck": "pnpm --recursive typecheck",
+    "test": "pnpm --recursive test",
+    "size": "pnpm --filter @cueline/core size",
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm size && node scripts/check-boundaries.mjs"
+  },
+  "devDependencies": {
+    "@size-limit/esbuild": "^11.2.0",
+    "size-limit": "^11.2.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
