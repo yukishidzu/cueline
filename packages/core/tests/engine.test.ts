@@ -161,6 +161,49 @@ describe('Cueline engine', () => {
     cueline.destroy();
   });
 
+  it('switches built-in labels and announcements at runtime', async () => {
+    target('one');
+    target('two');
+    const cueline = createCueline({ locale: 'en' });
+    cueline.register(tour({
+      steps: [
+        { id: 'one', target: '#one', title: 'Поле', body: '' },
+        { id: 'two', target: '#two', title: 'Второй', body: '' },
+      ],
+    }));
+    await cueline.start('welcome');
+    expect(document.querySelector('.cl-next')?.textContent).toBe('Next');
+    expect(document.querySelector('.cl-popover')?.getAttribute('lang')).toBe('en');
+    expect(document.querySelector('.cl-sr-only')?.textContent).toBe('Step 1 of 2: Поле');
+    cueline.setLocale('ru');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('.cl-next')?.textContent).toBe('Далее');
+    expect(document.querySelector('.cl-skip')?.textContent).toBe('Пропустить');
+    expect(document.querySelector('.cl-popover')?.getAttribute('lang')).toBe('ru');
+    expect(document.querySelector('.cl-sr-only')?.textContent).toBe('Шаг 1 из 2: Поле');
+    cueline.destroy();
+  });
+
+  it('hides the old popover before morphing and reveals the new one afterwards', async () => {
+    target('one');
+    target('two');
+    const cueline = createCueline();
+    cueline.register(tour({ defaults: { animation: 'morph' } }));
+    await cueline.start('welcome');
+    const previous = document.querySelector('.cl-popover') as HTMLElement;
+    const advancing = cueline.next();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(previous.classList.contains('cl-leaving')).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const current = document.querySelector('.cl-popover') as HTMLElement;
+    expect(current).not.toBe(previous);
+    expect(current.classList.contains('cl-awaiting-reveal')).toBe(true);
+    expect(cueline.getState().stepIndex).toBe(1);
+    await advancing;
+    expect(current.classList.contains('cl-awaiting-reveal')).toBe(false);
+    cueline.destroy();
+  });
+
   it('announces step changes in the configured locale', async () => {
     target('one');
     const cueline = createCueline({ locale: 'ru' });

@@ -77,6 +77,7 @@ export interface Cueline {
   goToStep(stepIndex: number): Promise<void>;
   skip(): Promise<void>;
   stop(): void;
+  setLocale(locale: 'en' | 'ru'): void;
   setContext(context: Partial<CuelineContext>): void;
   getContext(): CuelineContext;
   getState(): CuelineState;

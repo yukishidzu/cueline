@@ -2,7 +2,7 @@ import type { StepDefaults, TourConfig, TourLabels, TourStep, TourTarget } from 
 import { getViewport, isStepEligible, matchesRoute } from './conditions';
 import { findPopoverPosition } from './geometry';
 import type { Rect } from './geometry';
-import { SpotlightOverlay } from './overlay';
+import { animationDurations, SpotlightOverlay } from './overlay';
 import { createLocalStorageAdapter } from './storage';
 import { appendInline, isSafeLink, renderRichText } from './tokens';
 import type {
@@ -39,6 +39,11 @@ const announcements: Record<'en' | 'ru', (step: number, total: number, title: st
 const editable = (element: Element | null) =>
   element?.matches('input, textarea, select, [contenteditable="true"]') ?? false;
 
+const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+const reducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 let popoverId = 0;
 
 class CuelineEngine implements Cueline {
@@ -60,6 +65,9 @@ class CuelineEngine implements Cueline {
   private previousFocus: HTMLElement | null = null;
   private progress: TourProgress = { completedVersion: 0, seenStepIds: [] };
   private previewing = false;
+  private locale: 'en' | 'ru' | undefined;
+  private transitioning = false;
+  private lastGeometryAt = 0;
   private run = 0;
   private frame = 0;
   private keyboardCleanup: (() => void) | null = null;
@@ -68,6 +76,7 @@ class CuelineEngine implements Cueline {
 
   constructor(options: CuelineOptions = {}) {
     this.options = options;
+    this.locale = options.locale;
     this.context = { ...options.context };
     this.storage = options.storage ?? createLocalStorageAdapter();
     if (options.devtools && typeof window !== 'undefined') {
@@ -181,6 +190,7 @@ class CuelineEngine implements Cueline {
     this.active = null;
     this.index = -1;
     this.previewing = false;
+    this.transitioning = false;
     if (this.previousFocus?.isConnected) this.previousFocus.focus();
     this.previousFocus = null;
     this.emit({ type, tourId });
@@ -195,7 +205,7 @@ class CuelineEngine implements Cueline {
     return -1;
   }
 
-  private async show(requestedIndex: number): Promise<void> {
+  private async show(requestedIndex: number, animate = true): Promise<void> {
     const tour = this.active;
     if (!tour) return;
     const index = this.findEligible(requestedIndex, 1);
@@ -205,14 +215,22 @@ class CuelineEngine implements Cueline {
     }
     const run = ++this.run;
     const step = tour.steps[index]!;
-    this.clearStep();
-    this.index = index;
     this.settings = {
       ...libraryDefaults,
       ...this.options.defaults,
       ...tour.defaults,
       ...Object.fromEntries(Object.entries(step).filter(([key]) => key in libraryDefaults)),
     } as Required<StepDefaults>;
+    const reduced = reducedMotion();
+    const transition = animate && Boolean(this.popover) && this.settings.animation !== 'none' && !reduced;
+    this.transitioning = transition;
+    if (transition && this.popover) {
+      this.popover.classList.add('cl-leaving');
+      await delay(animationDurations.leave);
+      if (run !== this.run || !this.active) return;
+    }
+    this.clearStep();
+    this.index = index;
     const configs: TourTarget[] = step.targets ?? (step.target ? [{ selector: step.target, primary: true }] : []);
     const targets = await this.resolveTargets(configs, this.settings.waitForTargetMs);
     if (run !== this.run || !this.active) return;
@@ -233,7 +251,6 @@ class CuelineEngine implements Cueline {
     const primaryIndex = Math.max(0, this.targetConfigs.findIndex((target) => target.primary));
     const primary = this.targets[primaryIndex];
     if (primary) {
-      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       primary.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center', inline: 'center' });
     }
     if (!this.overlay) {
@@ -242,7 +259,8 @@ class CuelineEngine implements Cueline {
       });
     }
     this.overlay.root.style.pointerEvents = this.settings.allowInteraction ? 'none' : 'auto';
-    this.renderPopover(step, index);
+    const title = this.renderPopover(step, index, transition);
+    this.transitioning = transition && Boolean(this.popover);
     this.bindInteractionGuard();
     this.trackGeometry();
     this.updateGeometry(this.settings.animation);
@@ -250,7 +268,27 @@ class CuelineEngine implements Cueline {
       this.progress = { ...this.progress, seenStepIds: [...new Set([...this.progress.seenStepIds, step.id])] };
       await this.storage.set(tour.id, this.progress);
     }
+    if (this.transitioning && this.popover) {
+      await Promise.all([
+        delay(this.settings.animation === 'fade' ? animationDurations.fade : animationDurations.morph),
+        this.waitForGeometry(run, animationDurations.maxSettle),
+      ]);
+      if (run !== this.run || !this.active || !this.popover) return;
+      this.popover.classList.remove('cl-awaiting-reveal');
+      this.popover.focus({ preventScroll: true });
+    }
+    this.transitioning = false;
+    this.announce(tour, index, title);
     this.emit({ type: 'step', tourId: tour.id, step, stepIndex: index });
+  }
+
+  private async waitForGeometry(run: number, maxMs: number): Promise<void> {
+    const started = performance.now();
+    while (performance.now() - started < maxMs) {
+      await delay(32);
+      if (run !== this.run) return;
+      if (performance.now() - this.lastGeometryAt >= 72) return;
+    }
   }
 
   private async resolveTargets(configs: TourTarget[], wait: number): Promise<Element[] | null> {
@@ -281,15 +319,20 @@ class CuelineEngine implements Cueline {
     });
   }
 
-  private labels(tour: TourConfig): Required<TourLabels> {
-    return { ...dictionaries[this.options.locale ?? tour.locale ?? 'en'], ...this.options.labels, ...tour.labels };
+  private localeFor(tour?: TourConfig): 'en' | 'ru' {
+    return this.locale ?? tour?.locale ?? 'en';
   }
 
-  private renderPopover(step: TourStep, index: number): void {
+  private labels(tour: TourConfig): Required<TourLabels> {
+    return { ...dictionaries[this.localeFor(tour)], ...this.options.labels, ...tour.labels };
+  }
+
+  private renderPopover(step: TourStep, index: number, hidden: boolean): string {
     const tour = this.active!;
     const title = this.options.resolveText?.(step.title) ?? step.title;
     const body = this.options.resolveText?.(step.body) ?? step.body;
     const labels = this.labels(tour);
+    const locale = this.localeFor(tour);
     let popover: HTMLElement | null | void;
     if (this.options.renderPopover) {
       popover = this.options.renderPopover({
@@ -299,16 +342,22 @@ class CuelineEngine implements Cueline {
     } else {
       popover = this.defaultPopover(step, title, body, labels, index);
     }
-    if (!popover) return;
+    if (!popover) return title;
     this.popover = popover;
     popover.classList.add('cl-popover');
     popover.dataset.theme = this.resolveTheme();
+    popover.lang = locale;
     popover.style.zIndex = String((this.options.zIndex ?? 9990) + 1);
     popover.tabIndex = -1;
     popover.setAttribute('role', 'dialog');
     popover.setAttribute('aria-modal', String(!this.settings.allowInteraction));
+    if (hidden) popover.classList.add('cl-awaiting-reveal');
     document.body.append(popover);
-    popover.focus({ preventScroll: true });
+    if (!hidden) popover.focus({ preventScroll: true });
+    return title;
+  }
+
+  private announce(tour: TourConfig, index: number, title: string): void {
     if (!this.liveRegion) {
       this.liveRegion = document.createElement('div');
       this.liveRegion.className = 'cl-sr-only';
@@ -316,8 +365,8 @@ class CuelineEngine implements Cueline {
       this.liveRegion.setAttribute('aria-atomic', 'true');
       document.body.append(this.liveRegion);
     }
-    const locale = this.options.locale ?? tour.locale ?? 'en';
-    this.liveRegion.textContent = announcements[locale](index + 1, tour.steps.length, title);
+    this.liveRegion.lang = this.localeFor(tour);
+    this.liveRegion.textContent = announcements[this.localeFor(tour)](index + 1, tour.steps.length, title);
   }
 
   private defaultPopover(
@@ -419,7 +468,10 @@ class CuelineEngine implements Cueline {
     }
     const mutation = new MutationObserver((records) => {
       const popover = this.popover;
-      if (popover && records.every((record) => record.target === popover || popover.contains(record.target))) return;
+      const overlay = this.overlay?.root;
+      const engineMutation = (target: Node) =>
+        Boolean(popover?.contains(target) || overlay?.contains(target));
+      if (records.every((record) => engineMutation(record.target))) return;
       schedule();
     });
     mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
@@ -462,6 +514,7 @@ class CuelineEngine implements Cueline {
     this.popover.style.left = `${position.x}px`;
     this.popover.style.top = `${position.y}px`;
     this.popover.dataset.placement = position.placement;
+    this.lastGeometryAt = performance.now();
   }
 
   private bindKeyboard(): void {
@@ -469,6 +522,10 @@ class CuelineEngine implements Cueline {
       if (event.key === 'Escape') {
         event.preventDefault();
         void this.skip();
+      } else if (this.transitioning) {
+        if (event.key === 'Tab' || event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+        }
       } else if (!editable(document.activeElement) && event.key === 'ArrowRight') {
         void this.next();
       } else if (!editable(document.activeElement) && event.key === 'ArrowLeft') {
@@ -510,6 +567,12 @@ class CuelineEngine implements Cueline {
       return luminance < 0.5 ? 'dark' : 'light';
     }
     return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  setLocale(locale: 'en' | 'ru'): void {
+    if (this.locale === locale) return;
+    this.locale = locale;
+    if (this.active && this.index >= 0) void this.show(this.index, false);
   }
 
   setContext(context: Partial<CuelineContext>): void {

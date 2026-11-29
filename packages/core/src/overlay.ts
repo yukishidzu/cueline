@@ -1,6 +1,15 @@
 import type { Rect } from './geometry';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
+
+export const animationDurations = {
+  leave: 90,
+  fade: 180,
+  morph: 300,
+  reveal: 120,
+  maxSettle: 900,
+} as const;
+
 let overlayId = 0;
 
 export class SpotlightOverlay {
@@ -53,7 +62,7 @@ export class SpotlightOverlay {
       return;
     }
     if (animation === 'fade') {
-      this.root.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: 180 });
+      this.root.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: animationDurations.fade });
       this.draw(rects);
       return;
     }
@@ -66,7 +75,7 @@ export class SpotlightOverlay {
     });
     const started = performance.now();
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / 300);
+      const progress = Math.min(1, (now - started) / animationDurations.morph);
       const eased = 1 - Math.pow(1 - progress, 3);
       this.draw(rects.map((rect, index) => {
         const start = from[index]!;
