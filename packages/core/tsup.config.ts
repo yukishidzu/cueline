@@ -6,5 +6,9 @@ export default defineConfig({
   dts: true,
   clean: true,
   splitting: true,
+  minify: true,
   external: ['@cueline/schema'],
+  esbuildOptions(options) {
+    options.mangleProps = /^_[a-zA-Z]/;
+  },
 });
