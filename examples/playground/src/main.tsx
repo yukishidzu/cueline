@@ -3,14 +3,27 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@cueline/core/style.css';
 import './styles.css';
-import interactiveTour from './interactive.cueline.yaml';
 import { translateTour, uiCopy } from './i18n';
 import type { Locale } from './i18n';
-import stateLabTour from './state-lab.cueline.yaml';
+import scenarioFallback from './scenario-fallback.cueline.yaml';
+import scenarioInteractive from './scenario-interactive.cueline.yaml';
+import scenarioLate from './scenario-late.cueline.yaml';
+import scenarioMedia from './scenario-media.cueline.yaml';
+import scenarioMulti from './scenario-multi.cueline.yaml';
+import scenarioPlacement from './scenario-placement.cueline.yaml';
 import welcomeTour from './welcome.cueline.yaml';
 import workspaceTour from './workspace.cueline.yaml';
 
-const tours = [welcomeTour, workspaceTour, interactiveTour, stateLabTour];
+const tours = [
+  welcomeTour,
+  workspaceTour,
+  scenarioMulti,
+  scenarioPlacement,
+  scenarioLate,
+  scenarioFallback,
+  scenarioMedia,
+  scenarioInteractive,
+];
 const zoneNames = ['zone-a', 'zone-b', 'zone-c'];
 
 function LocaleControl({ value, onChange }: { value: Locale; onChange: (locale: Locale) => void }) {
@@ -55,29 +68,39 @@ function StateLab({ locale }: { locale: Locale }) {
   const cueline = useCueline();
   const copy = uiCopy[locale];
   const [lateVisible, setLateVisible] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [resetDone, setResetDone] = useState(false);
 
-  const launchStep = (stepIndex: number) => void cueline.start('state-lab', { stepIndex });
   const launchLate = () => {
     setLateVisible(true);
-    void cueline.start('state-lab', { stepIndex: 2 });
+    void cueline.start('scenario-late');
   };
   const reset = () => {
     cueline.stop();
-    for (const id of ['welcome', 'workspace-update', 'interactive', 'state-lab']) {
+    for (const id of [
+      'welcome',
+      'workspace-update',
+      'scenario-multi',
+      'scenario-placement',
+      'scenario-late',
+      'scenario-fallback',
+      'scenario-media',
+      'scenario-interactive',
+    ]) {
       localStorage.removeItem(`cueline:${id}`);
     }
     setLateVisible(false);
+    setChecked(false);
     setResetDone(true);
     window.setTimeout(() => setResetDone(false), 1800);
   };
   const actions = [
-    () => launchStep(0),
-    () => launchStep(1),
+    () => void cueline.start('scenario-multi'),
+    () => void cueline.start('scenario-placement'),
     launchLate,
-    () => launchStep(3),
-    () => launchStep(4),
-    () => void cueline.start('interactive'),
+    () => void cueline.start('scenario-fallback'),
+    () => void cueline.start('scenario-media'),
+    () => void cueline.start('scenario-interactive'),
   ];
 
   return (
@@ -88,14 +111,23 @@ function StateLab({ locale }: { locale: Locale }) {
           <h2>{copy.labTitle}</h2>
           <p className="lab-intro">{copy.labIntro}</p>
         </div>
-        <button className="lab-reset" type="button" onClick={reset}>
-          {resetDone ? copy.resetDone : copy.reset}
-        </button>
+        <div className="lab-actions">
+          <button className="lab-full" type="button" onClick={() => void cueline.start('welcome')}>
+            {copy.fullTour}
+          </button>
+          <button className="lab-reset" type="button" onClick={reset}>
+            {resetDone ? copy.resetDone : copy.reset}
+          </button>
+        </div>
       </div>
       <p className="lab-note">{copy.labNote}</p>
       <div className="lab-grid">
         {copy.scenarios.map((scenario, index) => (
           <article className="lab-card" key={scenario.title}>
+            <div className="lab-card-top">
+              <span className="lab-tag">{scenario.tag}</span>
+              <span className="lab-meta">{scenario.meta}</span>
+            </div>
             <h3>{scenario.title}</h3>
             <p>{scenario.text}</p>
             <button type="button" onClick={() => actions[index]?.()}>{copy.launch}</button>
@@ -110,6 +142,19 @@ function StateLab({ locale }: { locale: Locale }) {
             <p>{zone.text}</p>
           </article>
         ))}
+      </div>
+      <div className="lab-interactive">
+        <div>
+          <span className="lab-tag">{copy.scenarios[5]?.tag}</span>
+          <h3>{copy.labInteractiveTitle}</h3>
+          <p>{copy.labInteractiveText}</p>
+        </div>
+        <div className="lab-controls">
+          <input data-cueline="lab-input" aria-label={copy.labInputPlaceholder} placeholder={copy.labInputPlaceholder} />
+          <button type="button" data-cueline="lab-action" onClick={() => setChecked(true)}>
+            {checked ? copy.labActionDone : copy.labAction}
+          </button>
+        </div>
       </div>
       {lateVisible && (
         <article className="lab-zone lab-late" data-cueline="late">
@@ -164,7 +209,7 @@ function Playground() {
           <div className="actions">
             <CuelineTrigger className="primary-action" tour="welcome" data-cueline="new-tour">{copy.start}</CuelineTrigger>
             <CuelineTrigger className="secondary-action" tour="workspace-update" onlyNew>{copy.whatsNew}</CuelineTrigger>
-            <CuelineTrigger className="ghost-action" tour="interactive">{copy.interactive}</CuelineTrigger>
+            <CuelineTrigger className="ghost-action" tour="scenario-interactive">{copy.interactive}</CuelineTrigger>
           </div>
         </section>
         <section className="workspace" data-cueline="board">

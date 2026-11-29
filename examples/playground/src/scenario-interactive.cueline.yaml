@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: scenario-interactive
+version: 1
+mode: tour
+defaults:
+  padding: 10
+  animation: fade
+steps:
+  - id: input
+    target: "[data-cueline='lab-input']"
+    placement: top
+    allowInteraction: true
+    backdropClick: close
+    title: "$t:tour.scenario.interactive.input.title"
+    body: "$t:tour.scenario.interactive.input.body"
+  - id: action
+    target: "[data-cueline='lab-action']"
+    placement: top
+    allowInteraction: true
+    backdropClick: close
+    title: "$t:tour.scenario.interactive.action.title"
+    body: "$t:tour.scenario.interactive.action.body"

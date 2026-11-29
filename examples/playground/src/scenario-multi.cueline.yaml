@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: scenario-multi
+version: 1
+mode: tour
+defaults:
+  padding: 8
+  animation: morph
+steps:
+  - id: all-zones
+    targets:
+      - selector: "[data-cueline='zone-a']"
+        primary: true
+      - selector: "[data-cueline='zone-b']"
+        padding: 10
+      - selector: "[data-cueline='zone-c']"
+        padding: 10
+    title: "$t:tour.scenario.multi.all.title"
+    body: "$t:tour.scenario.multi.all.body"
+  - id: one-zone
+    target: "[data-cueline='zone-a']"
+    padding: 12
+    title: "$t:tour.scenario.multi.one.title"
+    body: "$t:tour.scenario.multi.one.body"

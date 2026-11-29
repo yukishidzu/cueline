@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: scenario-late
+version: 1
+mode: tour
+defaults:
+  padding: 8
+  animation: morph
+steps:
+  - id: waiting
+    target: "[data-cueline='late']"
+    waitForTargetMs: 900
+    title: "$t:tour.scenario.late.wait.title"
+    body: "$t:tour.scenario.late.wait.body"
+  - id: joined
+    targets:
+      - selector: "[data-cueline='late']"
+        primary: true
+      - selector: "[data-cueline='zone-a']"
+        padding: 10
+    title: "$t:tour.scenario.late.join.title"
+    body: "$t:tour.scenario.late.join.body"

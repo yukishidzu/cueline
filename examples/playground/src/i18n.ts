@@ -11,8 +11,8 @@ const en = {
   },
   eyebrow: 'CONFIG-DRIVEN UI TOURS',
   headline: ['Explain the interface.', 'Keep the implementation yours.'],
-  intro: 'Four YAML tours, live UI tokens, multi-target spotlights, role conditions, and no runtime schema validation.',
-  start: 'Start tour',
+  intro: 'One six-step product tour, six focused scenarios, live UI tokens, role conditions, and no runtime schema validation.',
+  start: 'Start full tour',
   whatsNew: "What's new",
   interactive: 'Interactive tour',
   workspace: 'WORKSPACE',
@@ -39,26 +39,32 @@ const en = {
   shortcutsBody: 'Use arrow keys to navigate and Escape to dismiss.',
   supportAria: 'Open support',
   labEyebrow: 'STATE LAB',
-  labTitle: 'Explore every tour state',
-  labIntro: 'Launch a scenario and compare placement, animation, fallbacks, media, and interaction rules.',
-  labNote: 'Role and viewport conditions are evaluated live. Resize the window to see mobile docking.',
-  launch: 'Launch',
+  labTitle: 'Six focused scenarios',
+  labIntro: 'Every card launches its own complete mini-tour and plays in this section, with the same core runtime as the full product tour.',
+  labNote: 'Role and viewport conditions are evaluated live. Resize the window to see mobile docking; reset progress to replay versioned updates.',
+  fullTour: 'Run full tour',
+  launch: 'Launch scenario',
   reset: 'Reset progress',
   resetDone: 'Progress cleared',
   lateTitle: 'Late target',
   lateText: 'Mounted after the step starts.',
+  labInteractiveTitle: 'Interactive zone',
+  labInteractiveText: 'Type and click the real controls. Only the spotlight stays interactive.',
+  labInputPlaceholder: 'Type a test note…',
+  labAction: 'Run check',
+  labActionDone: 'Checked',
   zones: [
     { title: 'Activation', value: '68%', text: 'New workspaces reaching first value.' },
     { title: 'Retention', value: '42%', text: 'Teams active after 30 days.' },
     { title: 'Expansion', value: '18%', text: 'Accounts adding a second team.' },
   ],
   scenarios: [
-    { title: 'Three-zone spotlight', text: 'Highlight three metric cards at once and inspect primary-target placement.' },
-    { title: 'Explicit placement', text: 'Force placement: right instead of automatic free-space search.' },
-    { title: 'Late target', text: 'Mount the target after the step starts and watch waitForTargetMs.' },
-    { title: 'Missing target', text: 'Fall back to a centered card without any spotlight.' },
-    { title: 'Media card', text: 'Show an image with a fixed aspect ratio inside the tour card.' },
-    { title: 'Interactive step', text: 'Allow typing and clicks only inside the spotlight; close on backdrop.' },
+    { tag: 'MULTI-TARGET', meta: '2 steps', title: 'Three regions, then one', text: 'Watch the mask morph from three cutouts to a single primary target.' },
+    { tag: 'LAYOUT', meta: '2 steps', title: 'Automatic vs forced', text: 'Compare free-space placement with an explicit placement: right.' },
+    { tag: 'ASYNC', meta: '2 steps', title: 'Late target', text: 'Mount the target after the step starts and wait for it with waitForTargetMs.' },
+    { tag: 'FALLBACK', meta: '3 steps', title: 'Skip, center, recover', text: 'See a skipped step, a centered fallback, and a return to real targeting.' },
+    { tag: 'MEDIA', meta: '2 steps', title: 'Aspect ratio', text: 'Switch the same safe image between 16/9 and 1/1 layouts.' },
+    { tag: 'INPUT', meta: '2 steps', title: 'Interactive spotlight', text: 'Type into a field and click a real button while everything else stays blocked.' },
   ],
 };
 
@@ -73,8 +79,8 @@ const ru: typeof en = {
   },
   eyebrow: 'ИНТЕРФЕЙСНЫЕ ТУРЫ ИЗ КОНФИГА',
   headline: ['Объясняйте интерфейс.', 'Реализация остаётся вашей.'],
-  intro: 'Четыре YAML-тура, живые UI-токены, мульти-спотлайт, условия ролей и никакой валидации схемы в рантайме.',
-  start: 'Запустить тур',
+  intro: 'Один тур из шести шагов, шесть сфокусированных сценариев, живые UI-токены, условия ролей и никакой валидации схемы в рантайме.',
+  start: 'Запустить полный тур',
   whatsNew: 'Что нового',
   interactive: 'Интерактивный тур',
   workspace: 'РАБОЧЕЕ ПРОСТРАНСТВО',
@@ -101,26 +107,32 @@ const ru: typeof en = {
   shortcutsBody: 'Стрелки — навигация, Escape — закрыть.',
   supportAria: 'Открыть поддержку',
   labEyebrow: 'ЛАБОРАТОРИЯ СОСТОЯНИЙ',
-  labTitle: 'Посмотрите все состояния туров',
-  labIntro: 'Запускайте сценарии и сравнивайте позиционирование, анимации, фолбэки, медиа и правила интерактивности.',
-  labNote: 'Условия роли и вьюпорта проверяются на лету. Измените размер окна, чтобы увидеть мобильный dock.',
-  launch: 'Запустить',
+  labTitle: 'Шесть сфокусированных сценариев',
+  labIntro: 'Каждая карточка запускает собственный полный мини-тур и проигрывает его прямо в этом разделе на том же ядре, что и основной тур.',
+  labNote: 'Условия роли и вьюпорта проверяются на лету. Измените размер окна, чтобы увидеть мобильный dock; сбросьте прогресс, чтобы повторить версионные обновления.',
+  fullTour: 'Запустить полный тур',
+  launch: 'Запустить сценарий',
   reset: 'Сбросить прогресс',
   resetDone: 'Прогресс сброшен',
   lateTitle: 'Поздняя цель',
   lateText: 'Смонтирована уже после старта шага.',
+  labInteractiveTitle: 'Интерактивная зона',
+  labInteractiveText: 'Вводите текст и нажимайте реальные кнопки. Интерактивен только спотлайт.',
+  labInputPlaceholder: 'Введите тестовую заметку…',
+  labAction: 'Проверить',
+  labActionDone: 'Проверено',
   zones: [
     { title: 'Активация', value: '68%', text: 'Новые пространства, дошедшие до первой ценности.' },
     { title: 'Удержание', value: '42%', text: 'Команды, активные через 30 дней.' },
     { title: 'Расширение', value: '18%', text: 'Аккаунты, добавившие вторую команду.' },
   ],
   scenarios: [
-    { title: 'Мульти-спотлайт из трёх зон', text: 'Подсветите три метрики одновременно и проверьте логику primary-цели.' },
-    { title: 'Позиция справа', text: 'Принудительно задайте placement: right вместо авто-поиска места.' },
-    { title: 'Поздняя цель', text: 'Смонтируйте цель после старта шага и посмотрите на waitForTargetMs.' },
-    { title: 'Пропавшая цель', text: 'Покажите центрированную карточку без спотлайта.' },
-    { title: 'Медиа', text: 'Покажите изображение с фиксированным соотношением сторон внутри карточки.' },
-    { title: 'Интерактивный шаг', text: 'Разрешите ввод и клики только внутри спотлайта; закрытие по фону.' },
+    { tag: 'МУЛЬТИ-ЦЕЛЬ', meta: '2 шага', title: 'Три области, затем одна', text: 'Посмотрите, как маска морфится из трёх вырезов в одну primary-цель.' },
+    { tag: 'РАСКЛАДКА', meta: '2 шага', title: 'Авто и принудительно', text: 'Сравните свободное позиционирование с явным placement: right.' },
+    { tag: 'АСИНХРОННОСТЬ', meta: '2 шага', title: 'Поздняя цель', text: 'Смонтируйте цель после старта шага и дождитесь её через waitForTargetMs.' },
+    { tag: 'ФОЛБЭК', meta: '3 шага', title: 'Пропуск, центр, возврат', text: 'Увидьте пропущенный шаг, центрированный фолбэк и возврат к реальной цели.' },
+    { tag: 'МЕДИА', meta: '2 шага', title: 'Соотношение сторон', text: 'Переключите одно безопасное изображение между 16/9 и 1/1.' },
+    { tag: 'ВВОД', meta: '2 шага', title: 'Интерактивный спотлайт', text: 'Введите текст и нажмите реальную кнопку, пока остальная страница заблокирована.' },
   ],
 };
 
@@ -133,9 +145,18 @@ const tourEn: Record<string, string> = {
   'tour.welcome.activity.title': 'Multiple targets, one story',
   'tour.welcome.activity.body':
     'Highlight independent regions at once.\n- Track activity\n- Explain progress\n- Keep the card out of the way',
-  'tour.welcome.done.title': 'Ready to explore',
-  'tour.welcome.done.body':
-    'Press {{btn:Start tour|primary}} whenever you want to see this again.',
+  'tour.welcome.zones.title': 'Three metric zones',
+  'tour.welcome.zones.body':
+    'One step can highlight several independent regions.\nThe **Activation** card is primary, so it drives placement and scrolling.',
+  'tour.welcome.media.title': 'Media inside the card',
+  'tour.welcome.media.body':
+    'Images and video share the safe URL allowlist.\nThis preview keeps a **16/9** ratio.',
+  'tour.welcome.interactive.title': 'The real interface stays usable',
+  'tour.welcome.interactive.body':
+    'Type into this field or press the button.\nOnly the spotlight is interactive; the rest of the page stays blocked.',
+  'tour.welcome.lab.title': 'Continue in the state lab',
+  'tour.welcome.lab.body':
+    'Every card below runs a complete mini-tour: late targets, fallbacks, media, placement, and interaction.\nUse **Reset progress** to replay versioned updates.',
   'tour.workspace.support.title': 'Live UI samples',
   'tour.workspace.support.body':
     "Open support with {{icon-of:[data-cueline='support']}}.\nThe {{el:[data-cueline='send']}} token samples the real button styles.",
@@ -145,25 +166,46 @@ const tourEn: Record<string, string> = {
   'tour.workspace.member.title': 'Member shortcuts',
   'tour.workspace.member.body':
     'Use {{kbd:Ctrl+Enter}} to send an update.\nThis step is shown only to **members** and was added in version 2.',
-  'tour.interactive.title': 'Try the real interface',
-  'tour.interactive.body':
-    'Type in the composer and press {{btn:Send update|primary}}.\nClicks outside the highlighted area close the tour.',
-  'tour.state.zones.title': 'Three independent regions',
-  'tour.state.zones.body':
-    'Cueline can highlight several targets at once.\n- Each region keeps its own padding\n- The primary region drives placement\n- The mask morphs between steps',
-  'tour.state.right.title': 'Explicit placement',
-  'tour.state.right.body':
-    'This card opens on the **right** of the target.\nOn narrow screens it docks to the bottom instead.',
-  'tour.state.late.title': 'Waiting for a late target',
-  'tour.state.late.body':
-    'This card did not exist when the step started.\n`waitForTargetMs` waited for it to mount.',
-  'tour.state.missing.title': 'Missing target fallback',
-  'tour.state.missing.body':
-    'The selector does not exist, so `missingTarget: center` renders this card without a spotlight.',
-  'tour.state.media.title': 'Media and aspect ratio',
-  'tour.state.media.body':
-    'Images and video use the same safe URL allowlist.\nThis preview keeps a **16/9** ratio.',
-  'tour.state.media.alt': 'Cueline analytics preview',
+  'tour.media.alt': 'Cueline analytics preview',
+  'tour.scenario.multi.all.title': 'Start with three regions',
+  'tour.scenario.multi.all.body':
+    'The mask tracks all three metrics at once.\n- Activation is primary\n- Retention and Expansion keep their own padding\n- The popover searches free space around the group',
+  'tour.scenario.multi.one.title': 'Collapse to one region',
+  'tour.scenario.multi.one.body':
+    'The same tour morphs from three cutouts to one without rebuilding the page.',
+  'tour.scenario.placement.auto.title': 'Automatic placement',
+  'tour.scenario.placement.auto.body':
+    'Free-space search picks a clean side for this card.',
+  'tour.scenario.placement.right.title': 'Forced to the right',
+  'tour.scenario.placement.right.body':
+    'The config now demands `placement: right`, overriding automatic search.\nOn narrow screens it still docks instead.',
+  'tour.scenario.late.wait.title': 'Waiting for a late target',
+  'tour.scenario.late.wait.body':
+    'The target mounts after the step starts.\n`waitForTargetMs` keeps the step pending until it appears, then the mask and card are revealed.',
+  'tour.scenario.late.join.title': 'The late target joins the spotlight',
+  'tour.scenario.late.join.body':
+    'The late card and the Activation metric now share one step, with the late target as primary.',
+  'tour.scenario.fallback.skip.title': 'Skipped silently',
+  'tour.scenario.fallback.skip.body':
+    'This step points at a selector that does not exist and uses `missingTarget: skip`.',
+  'tour.scenario.fallback.center.title': 'Centered fallback',
+  'tour.scenario.fallback.center.body':
+    'The skipped step never showed a card.\nThis one uses `missingTarget: center`, so it appears without a spotlight.',
+  'tour.scenario.fallback.recovery.title': 'Back to a real target',
+  'tour.scenario.fallback.recovery.body':
+    'Normal targeting resumes on the Expansion metric.',
+  'tour.scenario.media.wide.title': '16/9 media',
+  'tour.scenario.media.wide.body':
+    'The image shares the safe URL allowlist and keeps a fixed aspect ratio.',
+  'tour.scenario.media.square.title': '1/1 media',
+  'tour.scenario.media.square.body':
+    'Aspect ratio is configuration, not CSS inside the host application.',
+  'tour.scenario.interactive.input.title': 'Type inside the spotlight',
+  'tour.scenario.interactive.input.body':
+    'Input is allowed here.\nClicks outside the highlighted field or this card close the tour.',
+  'tour.scenario.interactive.action.title': 'Click the real button',
+  'tour.scenario.interactive.action.body':
+    'The actual button receives the click.\nOnly the spotlight remains interactive.',
 };
 
 const tourRu: typeof tourEn = {
@@ -173,9 +215,18 @@ const tourRu: typeof tourEn = {
   'tour.welcome.activity.title': 'Несколько целей — одна история',
   'tour.welcome.activity.body':
     'Подсвечивайте независимые области одновременно.\n- Следите за активностью\n- Объясняйте прогресс\n- Не перекрывайте карточку',
-  'tour.welcome.done.title': 'Можно исследовать',
-  'tour.welcome.done.body':
-    'Нажмите {{btn:Запустить тур|primary}}, когда захотите увидеть это снова.',
+  'tour.welcome.zones.title': 'Три метрические зоны',
+  'tour.welcome.zones.body':
+    'Один шаг может подсветить несколько независимых областей.\nКарточка **Активация** выбрана primary, поэтому она задаёт позиционирование и скролл.',
+  'tour.welcome.media.title': 'Медиа внутри карточки',
+  'tour.welcome.media.body':
+    'Изображения и видео используют общий безопасный allowlist URL.\nЭто превью сохраняет пропорцию **16/9**.',
+  'tour.welcome.interactive.title': 'Реальный интерфейс остаётся доступным',
+  'tour.welcome.interactive.body':
+    'Введите текст в это поле или нажмите кнопку.\nИнтерактивен только спотлайт; остальная страница остаётся заблокированной.',
+  'tour.welcome.lab.title': 'Продолжите в лаборатории состояний',
+  'tour.welcome.lab.body':
+    'Каждая карточка ниже запускает полный мини-тур: поздние цели, фолбэки, медиа, позиционирование и интерактивность.\nНажмите **Сбросить прогресс**, чтобы повторить версионные обновления.',
   'tour.workspace.support.title': 'Живые образцы UI',
   'tour.workspace.support.body':
     "Откройте поддержку кнопкой {{icon-of:[data-cueline='support']}}.\nТокен {{el:[data-cueline='send']}} снимает стили реальной кнопки.",
@@ -185,25 +236,46 @@ const tourRu: typeof tourEn = {
   'tour.workspace.member.title': 'Горячие клавиши участника',
   'tour.workspace.member.body':
     'Нажмите {{kbd:Ctrl+Enter}}, чтобы отправить обновление.\nЭтот шаг показывается только **участникам** и добавлен во второй версии.',
-  'tour.interactive.title': 'Попробуйте настоящий интерфейс',
-  'tour.interactive.body':
-    'Введите текст в поле и нажмите {{btn:Отправить|primary}}.\nКлик вне подсвеченной области закрывает тур.',
-  'tour.state.zones.title': 'Три независимые области',
-  'tour.state.zones.body':
-    'Cueline умеет подсвечивать несколько целей сразу.\n- У каждой области свой отступ\n- Primary-область задаёт позиционирование\n- Маска морфится между шагами',
-  'tour.state.right.title': 'Явное позиционирование',
-  'tour.state.right.body':
-    'Эта карточка открывается **справа** от цели.\nНа узких экранах она пристыковывается снизу.',
-  'tour.state.late.title': 'Ожидание поздней цели',
-  'tour.state.late.body':
-    'Этой карточки не было в момент старта шага.\n`waitForTargetMs` дождался её появления.',
-  'tour.state.missing.title': 'Фолбэк при пропавшей цели',
-  'tour.state.missing.body':
-    'Селектор не существует, поэтому `missingTarget: center` показывает карточку без спотлайта.',
-  'tour.state.media.title': 'Медиа и соотношение сторон',
-  'tour.state.media.body':
-    'Изображения и видео используют один безопасный allowlist URL.\nЭто превью сохраняет пропорцию **16/9**.',
-  'tour.state.media.alt': 'Превью аналитики Cueline',
+  'tour.media.alt': 'Превью аналитики Cueline',
+  'tour.scenario.multi.all.title': 'Начните с трёх областей',
+  'tour.scenario.multi.all.body':
+    'Маска отслеживает все три метрики одновременно.\n- Активация выбрана primary\n- Удержание и Расширение сохраняют свои отступы\n- Поповер ищет свободное место вокруг группы',
+  'tour.scenario.multi.one.title': 'Свернитесь до одной области',
+  'tour.scenario.multi.one.body':
+    'Тот же тур морфит из трёх вырезов в один, не перестраивая страницу.',
+  'tour.scenario.placement.auto.title': 'Автоматическое позиционирование',
+  'tour.scenario.placement.auto.body':
+    'Поиск свободного места выбирает чистую сторону для этой карточки.',
+  'tour.scenario.placement.right.title': 'Принудительно справа',
+  'tour.scenario.placement.right.body':
+    'Конфиг требует `placement: right` и переопределяет авто-поиск.\nНа узких экранах карточка всё равно уходит в dock.',
+  'tour.scenario.late.wait.title': 'Ожидание поздней цели',
+  'tour.scenario.late.wait.body':
+    'Цель монтируется после старта шага.\n`waitForTargetMs` держит шаг в ожидании, а затем показывает маску и карточку.',
+  'tour.scenario.late.join.title': 'Поздняя цель входит в спотлайт',
+  'tour.scenario.late.join.body':
+    'Поздняя карточка и метрика Активации теперь в одном шаге, а поздняя цель выбрана primary.',
+  'tour.scenario.fallback.skip.title': 'Пропуск без шума',
+  'tour.scenario.fallback.skip.body':
+    'Этот шаг указывает на несуществующий селектор и использует `missingTarget: skip`.',
+  'tour.scenario.fallback.center.title': 'Центрированный фолбэк',
+  'tour.scenario.fallback.center.body':
+    'Пропущенный шаг не показал карточку.\nЭтот использует `missingTarget: center` и появляется без спотлайта.',
+  'tour.scenario.fallback.recovery.title': 'Возврат к реальной цели',
+  'tour.scenario.fallback.recovery.body':
+    'Обычное наведение возвращается на метрику Расширения.',
+  'tour.scenario.media.wide.title': 'Медиа 16/9',
+  'tour.scenario.media.wide.body':
+    'Изображение использует безопасный allowlist и сохраняет фиксированное соотношение сторон.',
+  'tour.scenario.media.square.title': 'Медиа 1/1',
+  'tour.scenario.media.square.body':
+    'Соотношение сторон — это конфигурация, а не CSS внутри приложения.',
+  'tour.scenario.interactive.input.title': 'Ввод внутри спотлайта',
+  'tour.scenario.interactive.input.body':
+    'Ввод здесь разрешён.\nКлик вне подсвеченного поля или карточки закрывает тур.',
+  'tour.scenario.interactive.action.title': 'Нажмите реальную кнопку',
+  'tour.scenario.interactive.action.body':
+    'Клик получает настоящая кнопка.\nИнтерактивен только спотлайт.',
 };
 
 export const tourCopy: Record<Locale, Record<string, string>> = { en: tourEn, ru: tourRu };

@@ -18,7 +18,33 @@ steps:
         padding: 8
     title: "$t:tour.welcome.activity.title"
     body: "$t:tour.welcome.activity.body"
-  - id: done
-    target: "[data-cueline='new-tour']"
-    title: "$t:tour.welcome.done.title"
-    body: "$t:tour.welcome.done.body"
+  - id: zones
+    targets:
+      - selector: "[data-cueline='zone-a']"
+        primary: true
+      - selector: "[data-cueline='zone-b']"
+        padding: 10
+      - selector: "[data-cueline='zone-c']"
+        padding: 10
+    title: "$t:tour.welcome.zones.title"
+    body: "$t:tour.welcome.zones.body"
+  - id: media
+    target: "[data-cueline='zone-b']"
+    placement: bottom
+    media:
+      type: image
+      src: "/guide-preview.svg"
+      alt: "$t:tour.media.alt"
+      aspectRatio: "16/9"
+    title: "$t:tour.welcome.media.title"
+    body: "$t:tour.welcome.media.body"
+  - id: interactive
+    target: "[data-cueline='lab-input']"
+    placement: top
+    allowInteraction: true
+    title: "$t:tour.welcome.interactive.title"
+    body: "$t:tour.welcome.interactive.body"
+  - id: lab
+    target: "[data-cueline='lab']"
+    title: "$t:tour.welcome.lab.title"
+    body: "$t:tour.welcome.lab.body"

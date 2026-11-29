@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: scenario-placement
+version: 1
+mode: tour
+defaults:
+  padding: 8
+  animation: morph
+steps:
+  - id: automatic
+    target: "[data-cueline='zone-a']"
+    placement: auto
+    title: "$t:tour.scenario.placement.auto.title"
+    body: "$t:tour.scenario.placement.auto.body"
+  - id: forced-right
+    target: "[data-cueline='zone-a']"
+    placement: right
+    title: "$t:tour.scenario.placement.right.title"
+    body: "$t:tour.scenario.placement.right.body"

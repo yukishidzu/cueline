@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: scenario-media
+version: 1
+mode: tour
+defaults:
+  padding: 8
+  animation: morph
+steps:
+  - id: wide
+    target: "[data-cueline='zone-b']"
+    placement: bottom
+    media:
+      type: image
+      src: "/guide-preview.svg"
+      alt: "$t:tour.media.alt"
+      aspectRatio: "16/9"
+    title: "$t:tour.scenario.media.wide.title"
+    body: "$t:tour.scenario.media.wide.body"
+  - id: square
+    target: "[data-cueline='zone-b']"
+    placement: bottom
+    media:
+      type: image
+      src: "/guide-preview.svg"
+      alt: "$t:tour.media.alt"
+      aspectRatio: "1/1"
+    title: "$t:tour.scenario.media.square.title"
+    body: "$t:tour.scenario.media.square.body"

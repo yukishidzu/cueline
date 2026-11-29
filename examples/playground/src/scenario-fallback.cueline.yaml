@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+id: scenario-fallback
+version: 1
+mode: tour
+defaults:
+  padding: 8
+steps:
+  - id: skipped
+    target: "[data-cueline='not-rendered']"
+    missingTarget: skip
+    title: "$t:tour.scenario.fallback.skip.title"
+    body: "$t:tour.scenario.fallback.skip.body"
+  - id: centered
+    target: "[data-cueline='not-rendered']"
+    missingTarget: center
+    animation: none
+    title: "$t:tour.scenario.fallback.center.title"
+    body: "$t:tour.scenario.fallback.center.body"
+  - id: recovery
+    target: "[data-cueline='zone-c']"
+    animation: morph
+    title: "$t:tour.scenario.fallback.recovery.title"
+    body: "$t:tour.scenario.fallback.recovery.body"
