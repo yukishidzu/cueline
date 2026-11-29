@@ -8,23 +8,17 @@ defaults:
 steps:
   - id: board
     target: "[data-cueline='board']"
-    title: Your project board
-    body: |
-      Keep every moving part in view. Use {{kbd:←}} and {{kbd:→}} to move through this tour.
-      This copy supports **bold text**, `inline code`, and safe links.
+    title: "$t:tour.welcome.board.title"
+    body: "$t:tour.welcome.board.body"
   - id: activity
     targets:
       - selector: "[data-cueline='activity']"
         primary: true
       - selector: "[data-cueline='progress']"
         padding: 8
-    title: Multiple targets, one story
-    body: |
-      Highlight independent regions at once.
-      - Track activity
-      - Explain progress
-      - Keep the card out of the way
+    title: "$t:tour.welcome.activity.title"
+    body: "$t:tour.welcome.activity.body"
   - id: done
     target: "[data-cueline='new-tour']"
-    title: Ready to explore
-    body: Press {{btn:Start tour|primary}} whenever you want to see this again.
+    title: "$t:tour.welcome.done.title"
+    body: "$t:tour.welcome.done.body"

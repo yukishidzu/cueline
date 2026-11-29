@@ -12,16 +12,12 @@ steps:
       - selector: "[data-cueline='chat']"
         primary: true
       - selector: "[data-cueline='composer']"
-    title: Live UI samples
-    body: |
-      Open the conversation with {{icon-of:[data-cueline='chat']}}.
-      The {{el:[data-cueline='send']}} token samples the real button styles.
+    title: "$t:tour.host.chat.title"
+    body: "$t:tour.host.chat.body"
   - id: shortcuts
     since: 2
     when:
       role: [host]
     target: "[data-cueline='shortcuts']"
-    title: Host-only shortcuts
-    body: |
-      Press {{kbd:Ctrl+Enter}} to send a message.
-      Add a {{badge:NEW}} badge or a {{link:safe anchor|#rules}} without writing HTML.
+    title: "$t:tour.host.shortcuts.title"
+    body: "$t:tour.host.shortcuts.body"

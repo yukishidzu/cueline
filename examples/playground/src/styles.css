@@ -11,6 +11,7 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 .topbar { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: auto; padding: 24px; }
 .brand { color: #eeeae6; font-size: 20px; font-weight: 700; text-decoration: none; }
+.topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
 .role-control { display: flex; align-items: center; gap: 10px; color: #b8b0aa; font-size: 13px; }
 .role-control select { padding: 7px 10px; border: 1px solid #45413f; border-radius: 8px; background: #282727; color: #eeeae6; }
 main { max-width: 1120px; margin: auto; padding: 60px 24px 100px; }
