@@ -214,6 +214,8 @@ The playground runs one six-step product tour across the whole page plus six sel
 
 It also includes role-specific versioned updates, nested scrolling, live SVG cloning, element style sampling, English/Russian switching, and every animation mode.
 
+The **Documentation** tab is a searchable wiki covering the full implementation: packages, installation, configuration, placement, animation order, text safety, accessibility, localization, progress, Bridge/React, the playground scenarios, and the API. Open it directly at `#docs`.
+
 ## Roadmap
 
 The v0.1 scope is guided tours (`mode: tour`). Interactive Coach, Beacons, Vue, runtime YAML parsing, and the visual DevTools are planned separately. The core already exposes Bridge v1 for the upcoming Studio and browser extension.
