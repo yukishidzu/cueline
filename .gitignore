@@ -4,4 +4,6 @@ coverage/
 .size-limit/
 *.log
 .DS_Store
+*.crx
+*.pem
 examples/playground/dist/
