@@ -1,192 +1,255 @@
 {
-  "$ref": "#/definitions/CuelineTour",
+  "$ref": "#/definitions/CuelineConfig",
   "definitions": {
-    "CuelineTour": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
-        },
-        "version": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "default": 1
-        },
-        "mode": {
-          "type": "string",
-          "enum": [
-            "tour",
-            "coach",
-            "beacons"
-          ],
-          "default": "tour"
-        },
-        "route": {
-          "type": "string"
-        },
-        "locale": {
-          "type": "string",
-          "enum": [
-            "en",
-            "ru"
-          ]
-        },
-        "defaults": {
+    "CuelineConfig": {
+      "anyOf": [
+        {
           "type": "object",
           "properties": {
-            "placement": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 1
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "tour",
+                "coach",
+                "beacons"
+              ],
+              "default": "tour"
+            },
+            "route": {
+              "type": "string"
+            },
+            "locale": {
+              "type": "string",
+              "enum": [
+                "en",
+                "ru"
+              ]
+            },
+            "theme": {
               "type": "string",
               "enum": [
                 "auto",
-                "top",
-                "bottom",
-                "left",
-                "right",
-                "center"
+                "light",
+                "dark"
               ]
             },
-            "padding": {
-              "type": "number",
-              "minimum": 0
-            },
-            "radius": {
-              "anyOf": [
-                {
+            "style": {
+              "type": "object",
+              "properties": {
+                "preset": {
                   "type": "string",
-                  "const": "auto"
+                  "enum": [
+                    "default",
+                    "glass",
+                    "tabletop",
+                    "midnight",
+                    "high-contrast"
+                  ]
                 },
-                {
+                "accentColor": {
+                  "type": "string"
+                },
+                "accentTextColor": {
+                  "type": "string"
+                },
+                "surfaceColor": {
+                  "type": "string"
+                },
+                "textColor": {
+                  "type": "string"
+                },
+                "mutedColor": {
+                  "type": "string"
+                },
+                "borderColor": {
+                  "type": "string"
+                },
+                "ringColor": {
+                  "type": "string"
+                },
+                "ringWidth": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 16
+                },
+                "backdropColor": {
+                  "type": "string"
+                },
+                "backdropOpacity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "borderRadius": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 48
+                },
+                "maxWidth": {
+                  "type": "integer",
+                  "minimum": 200,
+                  "maximum": 900
+                }
+              },
+              "additionalProperties": false
+            },
+            "defaults": {
+              "type": "object",
+              "properties": {
+                "placement": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "top",
+                    "bottom",
+                    "left",
+                    "right",
+                    "center"
+                  ]
+                },
+                "padding": {
                   "type": "number",
                   "minimum": 0
-                }
-              ]
-            },
-            "animation": {
-              "type": "string",
-              "enum": [
-                "morph",
-                "fade",
-                "none"
-              ]
-            },
-            "backdropClick": {
-              "type": "string",
-              "enum": [
-                "ignore",
-                "close"
-              ]
-            },
-            "missingTarget": {
-              "type": "string",
-              "enum": [
-                "skip",
-                "center",
-                "error"
-              ]
-            },
-            "waitForTargetMs": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "allowInteraction": {
-              "type": "boolean"
-            },
-            "overlap": {
-              "type": "string",
-              "enum": [
-                "avoid",
-                "allow"
-              ]
-            },
-            "draggable": {
-              "type": "boolean"
-            },
-            "floating": {
-              "type": "boolean"
-            },
-            "floatingPosition": {
-              "type": "string",
-              "enum": [
-                "top-left",
-                "top-right",
-                "bottom-left",
-                "bottom-right",
-                "center"
-              ]
-            }
-          },
-          "additionalProperties": false
-        },
-        "labels": {
-          "type": "object",
-          "properties": {
-            "next": {
-              "type": "string"
-            },
-            "prev": {
-              "type": "string"
-            },
-            "skip": {
-              "type": "string"
-            },
-            "done": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
-        "steps": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "since": {
-                "type": "integer",
-                "exclusiveMinimum": 0
-              },
-              "when": {
-                "type": "object",
-                "additionalProperties": {
+                },
+                "radius": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "type": "string",
+                      "const": "auto"
                     },
                     {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": [
-                          "string",
-                          "boolean"
-                        ]
-                      },
-                      "minItems": 1
+                      "type": "number",
+                      "minimum": 0
                     }
                   ]
+                },
+                "animation": {
+                  "type": "string",
+                  "enum": [
+                    "morph",
+                    "fade",
+                    "none"
+                  ]
+                },
+                "backdrop": {
+                  "type": "boolean"
+                },
+                "backdropClick": {
+                  "type": "string",
+                  "enum": [
+                    "ignore",
+                    "close",
+                    "next"
+                  ]
+                },
+                "missingTarget": {
+                  "type": "string",
+                  "enum": [
+                    "skip",
+                    "center",
+                    "error"
+                  ]
+                },
+                "waitForTargetMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "allowInteraction": {
+                  "type": "boolean"
+                },
+                "overlap": {
+                  "type": "string",
+                  "enum": [
+                    "avoid",
+                    "allow"
+                  ]
+                },
+                "draggable": {
+                  "type": "boolean"
+                },
+                "floating": {
+                  "type": "boolean"
+                },
+                "floatingPosition": {
+                  "type": "string",
+                  "enum": [
+                    "top-left",
+                    "top-right",
+                    "bottom-left",
+                    "bottom-right",
+                    "center"
+                  ]
+                },
+                "scroll": {
+                  "type": "string",
+                  "enum": [
+                    "smooth",
+                    "auto",
+                    "none"
+                  ]
+                },
+                "lockScroll": {
+                  "type": "boolean"
+                },
+                "showProgress": {
+                  "type": "string",
+                  "enum": [
+                    "counter",
+                    "dots",
+                    "bar",
+                    "both",
+                    "none"
+                  ]
+                },
+                "showClose": {
+                  "type": "boolean"
+                },
+                "showSkip": {
+                  "type": "boolean"
+                },
+                "showPrev": {
+                  "type": "boolean"
+                },
+                "ringPulse": {
+                  "type": "boolean"
                 }
               },
-              "target": {
-                "type": "string",
-                "minLength": 1
-              },
-              "targets": {
-                "type": "array",
-                "items": {
+              "additionalProperties": false
+            },
+            "responsive": {
+              "type": "object",
+              "properties": {
+                "mobile": {
                   "type": "object",
                   "properties": {
-                    "selector": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "primary": {
+                    "enabled": {
                       "type": "boolean"
+                    },
+                    "placement": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "top",
+                        "bottom",
+                        "left",
+                        "right",
+                        "center"
+                      ]
                     },
                     "padding": {
                       "type": "number",
@@ -203,147 +266,3299 @@
                           "minimum": 0
                         }
                       ]
+                    },
+                    "animation": {
+                      "type": "string",
+                      "enum": [
+                        "morph",
+                        "fade",
+                        "none"
+                      ]
+                    },
+                    "backdrop": {
+                      "type": "boolean"
+                    },
+                    "backdropClick": {
+                      "type": "string",
+                      "enum": [
+                        "ignore",
+                        "close",
+                        "next"
+                      ]
+                    },
+                    "missingTarget": {
+                      "type": "string",
+                      "enum": [
+                        "skip",
+                        "center",
+                        "error"
+                      ]
+                    },
+                    "waitForTargetMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allowInteraction": {
+                      "type": "boolean"
+                    },
+                    "overlap": {
+                      "type": "string",
+                      "enum": [
+                        "avoid",
+                        "allow"
+                      ]
+                    },
+                    "draggable": {
+                      "type": "boolean"
+                    },
+                    "floating": {
+                      "type": "boolean"
+                    },
+                    "floatingPosition": {
+                      "type": "string",
+                      "enum": [
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right",
+                        "center"
+                      ]
+                    },
+                    "scroll": {
+                      "type": "string",
+                      "enum": [
+                        "smooth",
+                        "auto",
+                        "none"
+                      ]
+                    },
+                    "lockScroll": {
+                      "type": "boolean"
+                    },
+                    "showProgress": {
+                      "type": "string",
+                      "enum": [
+                        "counter",
+                        "dots",
+                        "bar",
+                        "both",
+                        "none"
+                      ]
+                    },
+                    "showClose": {
+                      "type": "boolean"
+                    },
+                    "showSkip": {
+                      "type": "boolean"
+                    },
+                    "showPrev": {
+                      "type": "boolean"
+                    },
+                    "ringPulse": {
+                      "type": "boolean"
                     }
                   },
-                  "required": [
-                    "selector"
-                  ],
                   "additionalProperties": false
                 },
-                "minItems": 1
+                "tablet": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "placement": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "top",
+                        "bottom",
+                        "left",
+                        "right",
+                        "center"
+                      ]
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "radius": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "auto"
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      ]
+                    },
+                    "animation": {
+                      "type": "string",
+                      "enum": [
+                        "morph",
+                        "fade",
+                        "none"
+                      ]
+                    },
+                    "backdrop": {
+                      "type": "boolean"
+                    },
+                    "backdropClick": {
+                      "type": "string",
+                      "enum": [
+                        "ignore",
+                        "close",
+                        "next"
+                      ]
+                    },
+                    "missingTarget": {
+                      "type": "string",
+                      "enum": [
+                        "skip",
+                        "center",
+                        "error"
+                      ]
+                    },
+                    "waitForTargetMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allowInteraction": {
+                      "type": "boolean"
+                    },
+                    "overlap": {
+                      "type": "string",
+                      "enum": [
+                        "avoid",
+                        "allow"
+                      ]
+                    },
+                    "draggable": {
+                      "type": "boolean"
+                    },
+                    "floating": {
+                      "type": "boolean"
+                    },
+                    "floatingPosition": {
+                      "type": "string",
+                      "enum": [
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right",
+                        "center"
+                      ]
+                    },
+                    "scroll": {
+                      "type": "string",
+                      "enum": [
+                        "smooth",
+                        "auto",
+                        "none"
+                      ]
+                    },
+                    "lockScroll": {
+                      "type": "boolean"
+                    },
+                    "showProgress": {
+                      "type": "string",
+                      "enum": [
+                        "counter",
+                        "dots",
+                        "bar",
+                        "both",
+                        "none"
+                      ]
+                    },
+                    "showClose": {
+                      "type": "boolean"
+                    },
+                    "showSkip": {
+                      "type": "boolean"
+                    },
+                    "showPrev": {
+                      "type": "boolean"
+                    },
+                    "ringPulse": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "desktop": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "placement": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "top",
+                        "bottom",
+                        "left",
+                        "right",
+                        "center"
+                      ]
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "radius": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "auto"
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      ]
+                    },
+                    "animation": {
+                      "type": "string",
+                      "enum": [
+                        "morph",
+                        "fade",
+                        "none"
+                      ]
+                    },
+                    "backdrop": {
+                      "type": "boolean"
+                    },
+                    "backdropClick": {
+                      "type": "string",
+                      "enum": [
+                        "ignore",
+                        "close",
+                        "next"
+                      ]
+                    },
+                    "missingTarget": {
+                      "type": "string",
+                      "enum": [
+                        "skip",
+                        "center",
+                        "error"
+                      ]
+                    },
+                    "waitForTargetMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allowInteraction": {
+                      "type": "boolean"
+                    },
+                    "overlap": {
+                      "type": "string",
+                      "enum": [
+                        "avoid",
+                        "allow"
+                      ]
+                    },
+                    "draggable": {
+                      "type": "boolean"
+                    },
+                    "floating": {
+                      "type": "boolean"
+                    },
+                    "floatingPosition": {
+                      "type": "string",
+                      "enum": [
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right",
+                        "center"
+                      ]
+                    },
+                    "scroll": {
+                      "type": "string",
+                      "enum": [
+                        "smooth",
+                        "auto",
+                        "none"
+                      ]
+                    },
+                    "lockScroll": {
+                      "type": "boolean"
+                    },
+                    "showProgress": {
+                      "type": "string",
+                      "enum": [
+                        "counter",
+                        "dots",
+                        "bar",
+                        "both",
+                        "none"
+                      ]
+                    },
+                    "showClose": {
+                      "type": "boolean"
+                    },
+                    "showSkip": {
+                      "type": "boolean"
+                    },
+                    "showPrev": {
+                      "type": "boolean"
+                    },
+                    "ringPulse": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
               },
-              "title": {
-                "type": "string",
-                "default": ""
+              "additionalProperties": false
+            },
+            "labels": {
+              "type": "object",
+              "properties": {
+                "next": {
+                  "type": "string"
+                },
+                "prev": {
+                  "type": "string"
+                },
+                "skip": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "string"
+                },
+                "close": {
+                  "type": "string"
+                }
               },
-              "body": {
-                "type": "string",
-                "default": ""
-              },
-              "media": {
+              "additionalProperties": false
+            },
+            "steps": {
+              "type": "array",
+              "items": {
                 "type": "object",
                 "properties": {
-                  "type": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "since": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "when": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "boolean"
+                            ]
+                          },
+                          "minItems": 1
+                        }
+                      ]
+                    }
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "targets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "selector": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "primary": {
+                          "type": "boolean"
+                        },
+                        "padding": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "radius": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "auto"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "selector"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "body": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "media": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "image",
+                          "gif",
+                          "video"
+                        ],
+                        "default": "image"
+                      },
+                      "src": {
+                        "type": "string"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "aspectRatio": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d+)?\\/\\d+(\\.\\d+)?$"
+                      },
+                      "fit": {
+                        "type": "string",
+                        "enum": [
+                          "cover",
+                          "contain"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "enum": [
+                          "top",
+                          "bottom"
+                        ]
+                      },
+                      "maxHeight": {
+                        "type": "integer",
+                        "minimum": 40,
+                        "maximum": 800
+                      },
+                      "controls": {
+                        "type": "boolean"
+                      },
+                      "autoplay": {
+                        "type": "boolean"
+                      },
+                      "loop": {
+                        "type": "boolean"
+                      },
+                      "muted": {
+                        "type": "boolean"
+                      },
+                      "expandable": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "src"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "advanceOn": {
+                    "type": "object",
+                    "properties": {
+                      "selector": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "event": {
+                        "type": "string",
+                        "enum": [
+                          "click",
+                          "input",
+                          "change",
+                          "submit",
+                          "mouseenter"
+                        ],
+                        "default": "click"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "beaconPosition": {
                     "type": "string",
                     "enum": [
-                      "image",
-                      "video"
+                      "top-right",
+                      "top-left",
+                      "bottom-right",
+                      "bottom-left",
+                      "center"
                     ]
                   },
-                  "src": {
-                    "type": "string"
+                  "responsive": {
+                    "type": "object",
+                    "properties": {
+                      "mobile": {
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "target": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "targets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "selector": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "radius": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "auto"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "selector"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "placement": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "top",
+                              "bottom",
+                              "left",
+                              "right",
+                              "center"
+                            ]
+                          },
+                          "padding": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "auto"
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            ]
+                          },
+                          "animation": {
+                            "type": "string",
+                            "enum": [
+                              "morph",
+                              "fade",
+                              "none"
+                            ]
+                          },
+                          "backdrop": {
+                            "type": "boolean"
+                          },
+                          "backdropClick": {
+                            "type": "string",
+                            "enum": [
+                              "ignore",
+                              "close",
+                              "next"
+                            ]
+                          },
+                          "missingTarget": {
+                            "type": "string",
+                            "enum": [
+                              "skip",
+                              "center",
+                              "error"
+                            ]
+                          },
+                          "waitForTargetMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "allowInteraction": {
+                            "type": "boolean"
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "enum": [
+                              "avoid",
+                              "allow"
+                            ]
+                          },
+                          "draggable": {
+                            "type": "boolean"
+                          },
+                          "floating": {
+                            "type": "boolean"
+                          },
+                          "floatingPosition": {
+                            "type": "string",
+                            "enum": [
+                              "top-left",
+                              "top-right",
+                              "bottom-left",
+                              "bottom-right",
+                              "center"
+                            ]
+                          },
+                          "scroll": {
+                            "type": "string",
+                            "enum": [
+                              "smooth",
+                              "auto",
+                              "none"
+                            ]
+                          },
+                          "lockScroll": {
+                            "type": "boolean"
+                          },
+                          "showProgress": {
+                            "type": "string",
+                            "enum": [
+                              "counter",
+                              "dots",
+                              "bar",
+                              "both",
+                              "none"
+                            ]
+                          },
+                          "showClose": {
+                            "type": "boolean"
+                          },
+                          "showSkip": {
+                            "type": "boolean"
+                          },
+                          "showPrev": {
+                            "type": "boolean"
+                          },
+                          "ringPulse": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "tablet": {
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "target": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "targets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "selector": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "radius": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "auto"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "selector"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "placement": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "top",
+                              "bottom",
+                              "left",
+                              "right",
+                              "center"
+                            ]
+                          },
+                          "padding": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "auto"
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            ]
+                          },
+                          "animation": {
+                            "type": "string",
+                            "enum": [
+                              "morph",
+                              "fade",
+                              "none"
+                            ]
+                          },
+                          "backdrop": {
+                            "type": "boolean"
+                          },
+                          "backdropClick": {
+                            "type": "string",
+                            "enum": [
+                              "ignore",
+                              "close",
+                              "next"
+                            ]
+                          },
+                          "missingTarget": {
+                            "type": "string",
+                            "enum": [
+                              "skip",
+                              "center",
+                              "error"
+                            ]
+                          },
+                          "waitForTargetMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "allowInteraction": {
+                            "type": "boolean"
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "enum": [
+                              "avoid",
+                              "allow"
+                            ]
+                          },
+                          "draggable": {
+                            "type": "boolean"
+                          },
+                          "floating": {
+                            "type": "boolean"
+                          },
+                          "floatingPosition": {
+                            "type": "string",
+                            "enum": [
+                              "top-left",
+                              "top-right",
+                              "bottom-left",
+                              "bottom-right",
+                              "center"
+                            ]
+                          },
+                          "scroll": {
+                            "type": "string",
+                            "enum": [
+                              "smooth",
+                              "auto",
+                              "none"
+                            ]
+                          },
+                          "lockScroll": {
+                            "type": "boolean"
+                          },
+                          "showProgress": {
+                            "type": "string",
+                            "enum": [
+                              "counter",
+                              "dots",
+                              "bar",
+                              "both",
+                              "none"
+                            ]
+                          },
+                          "showClose": {
+                            "type": "boolean"
+                          },
+                          "showSkip": {
+                            "type": "boolean"
+                          },
+                          "showPrev": {
+                            "type": "boolean"
+                          },
+                          "ringPulse": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "desktop": {
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "target": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "targets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "selector": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "primary": {
+                                  "type": "boolean"
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "radius": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "auto"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "selector"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "placement": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "top",
+                              "bottom",
+                              "left",
+                              "right",
+                              "center"
+                            ]
+                          },
+                          "padding": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "auto"
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            ]
+                          },
+                          "animation": {
+                            "type": "string",
+                            "enum": [
+                              "morph",
+                              "fade",
+                              "none"
+                            ]
+                          },
+                          "backdrop": {
+                            "type": "boolean"
+                          },
+                          "backdropClick": {
+                            "type": "string",
+                            "enum": [
+                              "ignore",
+                              "close",
+                              "next"
+                            ]
+                          },
+                          "missingTarget": {
+                            "type": "string",
+                            "enum": [
+                              "skip",
+                              "center",
+                              "error"
+                            ]
+                          },
+                          "waitForTargetMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "allowInteraction": {
+                            "type": "boolean"
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "enum": [
+                              "avoid",
+                              "allow"
+                            ]
+                          },
+                          "draggable": {
+                            "type": "boolean"
+                          },
+                          "floating": {
+                            "type": "boolean"
+                          },
+                          "floatingPosition": {
+                            "type": "string",
+                            "enum": [
+                              "top-left",
+                              "top-right",
+                              "bottom-left",
+                              "bottom-right",
+                              "center"
+                            ]
+                          },
+                          "scroll": {
+                            "type": "string",
+                            "enum": [
+                              "smooth",
+                              "auto",
+                              "none"
+                            ]
+                          },
+                          "lockScroll": {
+                            "type": "boolean"
+                          },
+                          "showProgress": {
+                            "type": "string",
+                            "enum": [
+                              "counter",
+                              "dots",
+                              "bar",
+                              "both",
+                              "none"
+                            ]
+                          },
+                          "showClose": {
+                            "type": "boolean"
+                          },
+                          "showSkip": {
+                            "type": "boolean"
+                          },
+                          "showPrev": {
+                            "type": "boolean"
+                          },
+                          "ringPulse": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
                   },
-                  "alt": {
-                    "type": "string"
-                  },
-                  "aspectRatio": {
+                  "placement": {
                     "type": "string",
-                    "pattern": "^\\d+(\\.\\d+)?\\/\\d+(\\.\\d+)?$"
+                    "enum": [
+                      "auto",
+                      "top",
+                      "bottom",
+                      "left",
+                      "right",
+                      "center"
+                    ]
                   },
-                  "controls": {
+                  "padding": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "radius": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "auto"
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    ]
+                  },
+                  "animation": {
+                    "type": "string",
+                    "enum": [
+                      "morph",
+                      "fade",
+                      "none"
+                    ]
+                  },
+                  "backdrop": {
+                    "type": "boolean"
+                  },
+                  "backdropClick": {
+                    "type": "string",
+                    "enum": [
+                      "ignore",
+                      "close",
+                      "next"
+                    ]
+                  },
+                  "missingTarget": {
+                    "type": "string",
+                    "enum": [
+                      "skip",
+                      "center",
+                      "error"
+                    ]
+                  },
+                  "waitForTargetMs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "allowInteraction": {
+                    "type": "boolean"
+                  },
+                  "overlap": {
+                    "type": "string",
+                    "enum": [
+                      "avoid",
+                      "allow"
+                    ]
+                  },
+                  "draggable": {
+                    "type": "boolean"
+                  },
+                  "floating": {
+                    "type": "boolean"
+                  },
+                  "floatingPosition": {
+                    "type": "string",
+                    "enum": [
+                      "top-left",
+                      "top-right",
+                      "bottom-left",
+                      "bottom-right",
+                      "center"
+                    ]
+                  },
+                  "scroll": {
+                    "type": "string",
+                    "enum": [
+                      "smooth",
+                      "auto",
+                      "none"
+                    ]
+                  },
+                  "lockScroll": {
+                    "type": "boolean"
+                  },
+                  "showProgress": {
+                    "type": "string",
+                    "enum": [
+                      "counter",
+                      "dots",
+                      "bar",
+                      "both",
+                      "none"
+                    ]
+                  },
+                  "showClose": {
+                    "type": "boolean"
+                  },
+                  "showSkip": {
+                    "type": "boolean"
+                  },
+                  "showPrev": {
+                    "type": "boolean"
+                  },
+                  "ringPulse": {
                     "type": "boolean"
                   }
                 },
                 "required": [
-                  "type",
-                  "src"
+                  "id"
                 ],
                 "additionalProperties": false
               },
-              "placement": {
-                "type": "string",
-                "enum": [
-                  "auto",
-                  "top",
-                  "bottom",
-                  "left",
-                  "right",
-                  "center"
-                ]
-              },
-              "padding": {
-                "type": "number",
-                "minimum": 0
-              },
-              "radius": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "const": "auto"
-                  },
-                  {
-                    "type": "number",
-                    "minimum": 0
-                  }
-                ]
-              },
-              "animation": {
-                "type": "string",
-                "enum": [
-                  "morph",
-                  "fade",
-                  "none"
-                ]
-              },
-              "backdropClick": {
-                "type": "string",
-                "enum": [
-                  "ignore",
-                  "close"
-                ]
-              },
-              "missingTarget": {
-                "type": "string",
-                "enum": [
-                  "skip",
-                  "center",
-                  "error"
-                ]
-              },
-              "waitForTargetMs": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "allowInteraction": {
-                "type": "boolean"
-              },
-              "overlap": {
-                "type": "string",
-                "enum": [
-                  "avoid",
-                  "allow"
-                ]
-              },
-              "draggable": {
-                "type": "boolean"
-              },
-              "floating": {
-                "type": "boolean"
-              },
-              "floatingPosition": {
-                "type": "string",
-                "enum": [
-                  "top-left",
-                  "top-right",
-                  "bottom-left",
-                  "bottom-right",
-                  "center"
-                ]
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
+              "minItems": 1
+            }
           },
-          "minItems": 1
+          "required": [
+            "id",
+            "steps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 1
+            },
+            "locale": {
+              "type": "string",
+              "enum": [
+                "en",
+                "ru"
+              ]
+            },
+            "theme": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "light",
+                "dark"
+              ]
+            },
+            "keyboard": {
+              "type": "boolean"
+            },
+            "closeOnEscape": {
+              "type": "boolean"
+            },
+            "style": {
+              "type": "object",
+              "properties": {
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "glass",
+                    "tabletop",
+                    "midnight",
+                    "high-contrast"
+                  ]
+                },
+                "accentColor": {
+                  "type": "string"
+                },
+                "accentTextColor": {
+                  "type": "string"
+                },
+                "surfaceColor": {
+                  "type": "string"
+                },
+                "textColor": {
+                  "type": "string"
+                },
+                "mutedColor": {
+                  "type": "string"
+                },
+                "borderColor": {
+                  "type": "string"
+                },
+                "ringColor": {
+                  "type": "string"
+                },
+                "ringWidth": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 16
+                },
+                "backdropColor": {
+                  "type": "string"
+                },
+                "backdropOpacity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "borderRadius": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 48
+                },
+                "maxWidth": {
+                  "type": "integer",
+                  "minimum": 200,
+                  "maximum": 900
+                }
+              },
+              "additionalProperties": false
+            },
+            "defaults": {
+              "type": "object",
+              "properties": {
+                "placement": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "top",
+                    "bottom",
+                    "left",
+                    "right",
+                    "center"
+                  ]
+                },
+                "padding": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "radius": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "auto"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  ]
+                },
+                "animation": {
+                  "type": "string",
+                  "enum": [
+                    "morph",
+                    "fade",
+                    "none"
+                  ]
+                },
+                "backdrop": {
+                  "type": "boolean"
+                },
+                "backdropClick": {
+                  "type": "string",
+                  "enum": [
+                    "ignore",
+                    "close",
+                    "next"
+                  ]
+                },
+                "missingTarget": {
+                  "type": "string",
+                  "enum": [
+                    "skip",
+                    "center",
+                    "error"
+                  ]
+                },
+                "waitForTargetMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "allowInteraction": {
+                  "type": "boolean"
+                },
+                "overlap": {
+                  "type": "string",
+                  "enum": [
+                    "avoid",
+                    "allow"
+                  ]
+                },
+                "draggable": {
+                  "type": "boolean"
+                },
+                "floating": {
+                  "type": "boolean"
+                },
+                "floatingPosition": {
+                  "type": "string",
+                  "enum": [
+                    "top-left",
+                    "top-right",
+                    "bottom-left",
+                    "bottom-right",
+                    "center"
+                  ]
+                },
+                "scroll": {
+                  "type": "string",
+                  "enum": [
+                    "smooth",
+                    "auto",
+                    "none"
+                  ]
+                },
+                "lockScroll": {
+                  "type": "boolean"
+                },
+                "showProgress": {
+                  "type": "string",
+                  "enum": [
+                    "counter",
+                    "dots",
+                    "bar",
+                    "both",
+                    "none"
+                  ]
+                },
+                "showClose": {
+                  "type": "boolean"
+                },
+                "showSkip": {
+                  "type": "boolean"
+                },
+                "showPrev": {
+                  "type": "boolean"
+                },
+                "ringPulse": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "responsive": {
+              "type": "object",
+              "properties": {
+                "mobile": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "placement": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "top",
+                        "bottom",
+                        "left",
+                        "right",
+                        "center"
+                      ]
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "radius": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "auto"
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      ]
+                    },
+                    "animation": {
+                      "type": "string",
+                      "enum": [
+                        "morph",
+                        "fade",
+                        "none"
+                      ]
+                    },
+                    "backdrop": {
+                      "type": "boolean"
+                    },
+                    "backdropClick": {
+                      "type": "string",
+                      "enum": [
+                        "ignore",
+                        "close",
+                        "next"
+                      ]
+                    },
+                    "missingTarget": {
+                      "type": "string",
+                      "enum": [
+                        "skip",
+                        "center",
+                        "error"
+                      ]
+                    },
+                    "waitForTargetMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allowInteraction": {
+                      "type": "boolean"
+                    },
+                    "overlap": {
+                      "type": "string",
+                      "enum": [
+                        "avoid",
+                        "allow"
+                      ]
+                    },
+                    "draggable": {
+                      "type": "boolean"
+                    },
+                    "floating": {
+                      "type": "boolean"
+                    },
+                    "floatingPosition": {
+                      "type": "string",
+                      "enum": [
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right",
+                        "center"
+                      ]
+                    },
+                    "scroll": {
+                      "type": "string",
+                      "enum": [
+                        "smooth",
+                        "auto",
+                        "none"
+                      ]
+                    },
+                    "lockScroll": {
+                      "type": "boolean"
+                    },
+                    "showProgress": {
+                      "type": "string",
+                      "enum": [
+                        "counter",
+                        "dots",
+                        "bar",
+                        "both",
+                        "none"
+                      ]
+                    },
+                    "showClose": {
+                      "type": "boolean"
+                    },
+                    "showSkip": {
+                      "type": "boolean"
+                    },
+                    "showPrev": {
+                      "type": "boolean"
+                    },
+                    "ringPulse": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "tablet": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "placement": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "top",
+                        "bottom",
+                        "left",
+                        "right",
+                        "center"
+                      ]
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "radius": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "auto"
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      ]
+                    },
+                    "animation": {
+                      "type": "string",
+                      "enum": [
+                        "morph",
+                        "fade",
+                        "none"
+                      ]
+                    },
+                    "backdrop": {
+                      "type": "boolean"
+                    },
+                    "backdropClick": {
+                      "type": "string",
+                      "enum": [
+                        "ignore",
+                        "close",
+                        "next"
+                      ]
+                    },
+                    "missingTarget": {
+                      "type": "string",
+                      "enum": [
+                        "skip",
+                        "center",
+                        "error"
+                      ]
+                    },
+                    "waitForTargetMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allowInteraction": {
+                      "type": "boolean"
+                    },
+                    "overlap": {
+                      "type": "string",
+                      "enum": [
+                        "avoid",
+                        "allow"
+                      ]
+                    },
+                    "draggable": {
+                      "type": "boolean"
+                    },
+                    "floating": {
+                      "type": "boolean"
+                    },
+                    "floatingPosition": {
+                      "type": "string",
+                      "enum": [
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right",
+                        "center"
+                      ]
+                    },
+                    "scroll": {
+                      "type": "string",
+                      "enum": [
+                        "smooth",
+                        "auto",
+                        "none"
+                      ]
+                    },
+                    "lockScroll": {
+                      "type": "boolean"
+                    },
+                    "showProgress": {
+                      "type": "string",
+                      "enum": [
+                        "counter",
+                        "dots",
+                        "bar",
+                        "both",
+                        "none"
+                      ]
+                    },
+                    "showClose": {
+                      "type": "boolean"
+                    },
+                    "showSkip": {
+                      "type": "boolean"
+                    },
+                    "showPrev": {
+                      "type": "boolean"
+                    },
+                    "ringPulse": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "desktop": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "placement": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "top",
+                        "bottom",
+                        "left",
+                        "right",
+                        "center"
+                      ]
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "radius": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "auto"
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      ]
+                    },
+                    "animation": {
+                      "type": "string",
+                      "enum": [
+                        "morph",
+                        "fade",
+                        "none"
+                      ]
+                    },
+                    "backdrop": {
+                      "type": "boolean"
+                    },
+                    "backdropClick": {
+                      "type": "string",
+                      "enum": [
+                        "ignore",
+                        "close",
+                        "next"
+                      ]
+                    },
+                    "missingTarget": {
+                      "type": "string",
+                      "enum": [
+                        "skip",
+                        "center",
+                        "error"
+                      ]
+                    },
+                    "waitForTargetMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allowInteraction": {
+                      "type": "boolean"
+                    },
+                    "overlap": {
+                      "type": "string",
+                      "enum": [
+                        "avoid",
+                        "allow"
+                      ]
+                    },
+                    "draggable": {
+                      "type": "boolean"
+                    },
+                    "floating": {
+                      "type": "boolean"
+                    },
+                    "floatingPosition": {
+                      "type": "string",
+                      "enum": [
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right",
+                        "center"
+                      ]
+                    },
+                    "scroll": {
+                      "type": "string",
+                      "enum": [
+                        "smooth",
+                        "auto",
+                        "none"
+                      ]
+                    },
+                    "lockScroll": {
+                      "type": "boolean"
+                    },
+                    "showProgress": {
+                      "type": "string",
+                      "enum": [
+                        "counter",
+                        "dots",
+                        "bar",
+                        "both",
+                        "none"
+                      ]
+                    },
+                    "showClose": {
+                      "type": "boolean"
+                    },
+                    "showSkip": {
+                      "type": "boolean"
+                    },
+                    "showPrev": {
+                      "type": "boolean"
+                    },
+                    "ringPulse": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "labels": {
+              "type": "object",
+              "properties": {
+                "next": {
+                  "type": "string"
+                },
+                "prev": {
+                  "type": "string"
+                },
+                "skip": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "string"
+                },
+                "close": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "tours": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "default": 1
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "tour",
+                      "coach",
+                      "beacons"
+                    ],
+                    "default": "tour"
+                  },
+                  "route": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "ru"
+                    ]
+                  },
+                  "theme": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "light",
+                      "dark"
+                    ]
+                  },
+                  "style": {
+                    "type": "object",
+                    "properties": {
+                      "preset": {
+                        "type": "string",
+                        "enum": [
+                          "default",
+                          "glass",
+                          "tabletop",
+                          "midnight",
+                          "high-contrast"
+                        ]
+                      },
+                      "accentColor": {
+                        "type": "string"
+                      },
+                      "accentTextColor": {
+                        "type": "string"
+                      },
+                      "surfaceColor": {
+                        "type": "string"
+                      },
+                      "textColor": {
+                        "type": "string"
+                      },
+                      "mutedColor": {
+                        "type": "string"
+                      },
+                      "borderColor": {
+                        "type": "string"
+                      },
+                      "ringColor": {
+                        "type": "string"
+                      },
+                      "ringWidth": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 16
+                      },
+                      "backdropColor": {
+                        "type": "string"
+                      },
+                      "backdropOpacity": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "borderRadius": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 48
+                      },
+                      "maxWidth": {
+                        "type": "integer",
+                        "minimum": 200,
+                        "maximum": 900
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "defaults": {
+                    "type": "object",
+                    "properties": {
+                      "placement": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "top",
+                          "bottom",
+                          "left",
+                          "right",
+                          "center"
+                        ]
+                      },
+                      "padding": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "radius": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "auto"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "morph",
+                          "fade",
+                          "none"
+                        ]
+                      },
+                      "backdrop": {
+                        "type": "boolean"
+                      },
+                      "backdropClick": {
+                        "type": "string",
+                        "enum": [
+                          "ignore",
+                          "close",
+                          "next"
+                        ]
+                      },
+                      "missingTarget": {
+                        "type": "string",
+                        "enum": [
+                          "skip",
+                          "center",
+                          "error"
+                        ]
+                      },
+                      "waitForTargetMs": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "allowInteraction": {
+                        "type": "boolean"
+                      },
+                      "overlap": {
+                        "type": "string",
+                        "enum": [
+                          "avoid",
+                          "allow"
+                        ]
+                      },
+                      "draggable": {
+                        "type": "boolean"
+                      },
+                      "floating": {
+                        "type": "boolean"
+                      },
+                      "floatingPosition": {
+                        "type": "string",
+                        "enum": [
+                          "top-left",
+                          "top-right",
+                          "bottom-left",
+                          "bottom-right",
+                          "center"
+                        ]
+                      },
+                      "scroll": {
+                        "type": "string",
+                        "enum": [
+                          "smooth",
+                          "auto",
+                          "none"
+                        ]
+                      },
+                      "lockScroll": {
+                        "type": "boolean"
+                      },
+                      "showProgress": {
+                        "type": "string",
+                        "enum": [
+                          "counter",
+                          "dots",
+                          "bar",
+                          "both",
+                          "none"
+                        ]
+                      },
+                      "showClose": {
+                        "type": "boolean"
+                      },
+                      "showSkip": {
+                        "type": "boolean"
+                      },
+                      "showPrev": {
+                        "type": "boolean"
+                      },
+                      "ringPulse": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "responsive": {
+                    "type": "object",
+                    "properties": {
+                      "mobile": {
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "placement": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "top",
+                              "bottom",
+                              "left",
+                              "right",
+                              "center"
+                            ]
+                          },
+                          "padding": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "auto"
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            ]
+                          },
+                          "animation": {
+                            "type": "string",
+                            "enum": [
+                              "morph",
+                              "fade",
+                              "none"
+                            ]
+                          },
+                          "backdrop": {
+                            "type": "boolean"
+                          },
+                          "backdropClick": {
+                            "type": "string",
+                            "enum": [
+                              "ignore",
+                              "close",
+                              "next"
+                            ]
+                          },
+                          "missingTarget": {
+                            "type": "string",
+                            "enum": [
+                              "skip",
+                              "center",
+                              "error"
+                            ]
+                          },
+                          "waitForTargetMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "allowInteraction": {
+                            "type": "boolean"
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "enum": [
+                              "avoid",
+                              "allow"
+                            ]
+                          },
+                          "draggable": {
+                            "type": "boolean"
+                          },
+                          "floating": {
+                            "type": "boolean"
+                          },
+                          "floatingPosition": {
+                            "type": "string",
+                            "enum": [
+                              "top-left",
+                              "top-right",
+                              "bottom-left",
+                              "bottom-right",
+                              "center"
+                            ]
+                          },
+                          "scroll": {
+                            "type": "string",
+                            "enum": [
+                              "smooth",
+                              "auto",
+                              "none"
+                            ]
+                          },
+                          "lockScroll": {
+                            "type": "boolean"
+                          },
+                          "showProgress": {
+                            "type": "string",
+                            "enum": [
+                              "counter",
+                              "dots",
+                              "bar",
+                              "both",
+                              "none"
+                            ]
+                          },
+                          "showClose": {
+                            "type": "boolean"
+                          },
+                          "showSkip": {
+                            "type": "boolean"
+                          },
+                          "showPrev": {
+                            "type": "boolean"
+                          },
+                          "ringPulse": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "tablet": {
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "placement": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "top",
+                              "bottom",
+                              "left",
+                              "right",
+                              "center"
+                            ]
+                          },
+                          "padding": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "auto"
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            ]
+                          },
+                          "animation": {
+                            "type": "string",
+                            "enum": [
+                              "morph",
+                              "fade",
+                              "none"
+                            ]
+                          },
+                          "backdrop": {
+                            "type": "boolean"
+                          },
+                          "backdropClick": {
+                            "type": "string",
+                            "enum": [
+                              "ignore",
+                              "close",
+                              "next"
+                            ]
+                          },
+                          "missingTarget": {
+                            "type": "string",
+                            "enum": [
+                              "skip",
+                              "center",
+                              "error"
+                            ]
+                          },
+                          "waitForTargetMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "allowInteraction": {
+                            "type": "boolean"
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "enum": [
+                              "avoid",
+                              "allow"
+                            ]
+                          },
+                          "draggable": {
+                            "type": "boolean"
+                          },
+                          "floating": {
+                            "type": "boolean"
+                          },
+                          "floatingPosition": {
+                            "type": "string",
+                            "enum": [
+                              "top-left",
+                              "top-right",
+                              "bottom-left",
+                              "bottom-right",
+                              "center"
+                            ]
+                          },
+                          "scroll": {
+                            "type": "string",
+                            "enum": [
+                              "smooth",
+                              "auto",
+                              "none"
+                            ]
+                          },
+                          "lockScroll": {
+                            "type": "boolean"
+                          },
+                          "showProgress": {
+                            "type": "string",
+                            "enum": [
+                              "counter",
+                              "dots",
+                              "bar",
+                              "both",
+                              "none"
+                            ]
+                          },
+                          "showClose": {
+                            "type": "boolean"
+                          },
+                          "showSkip": {
+                            "type": "boolean"
+                          },
+                          "showPrev": {
+                            "type": "boolean"
+                          },
+                          "ringPulse": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "desktop": {
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "placement": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "top",
+                              "bottom",
+                              "left",
+                              "right",
+                              "center"
+                            ]
+                          },
+                          "padding": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "auto"
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            ]
+                          },
+                          "animation": {
+                            "type": "string",
+                            "enum": [
+                              "morph",
+                              "fade",
+                              "none"
+                            ]
+                          },
+                          "backdrop": {
+                            "type": "boolean"
+                          },
+                          "backdropClick": {
+                            "type": "string",
+                            "enum": [
+                              "ignore",
+                              "close",
+                              "next"
+                            ]
+                          },
+                          "missingTarget": {
+                            "type": "string",
+                            "enum": [
+                              "skip",
+                              "center",
+                              "error"
+                            ]
+                          },
+                          "waitForTargetMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "allowInteraction": {
+                            "type": "boolean"
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "enum": [
+                              "avoid",
+                              "allow"
+                            ]
+                          },
+                          "draggable": {
+                            "type": "boolean"
+                          },
+                          "floating": {
+                            "type": "boolean"
+                          },
+                          "floatingPosition": {
+                            "type": "string",
+                            "enum": [
+                              "top-left",
+                              "top-right",
+                              "bottom-left",
+                              "bottom-right",
+                              "center"
+                            ]
+                          },
+                          "scroll": {
+                            "type": "string",
+                            "enum": [
+                              "smooth",
+                              "auto",
+                              "none"
+                            ]
+                          },
+                          "lockScroll": {
+                            "type": "boolean"
+                          },
+                          "showProgress": {
+                            "type": "string",
+                            "enum": [
+                              "counter",
+                              "dots",
+                              "bar",
+                              "both",
+                              "none"
+                            ]
+                          },
+                          "showClose": {
+                            "type": "boolean"
+                          },
+                          "showSkip": {
+                            "type": "boolean"
+                          },
+                          "showPrev": {
+                            "type": "boolean"
+                          },
+                          "ringPulse": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "labels": {
+                    "type": "object",
+                    "properties": {
+                      "next": {
+                        "type": "string"
+                      },
+                      "prev": {
+                        "type": "string"
+                      },
+                      "skip": {
+                        "type": "string"
+                      },
+                      "done": {
+                        "type": "string"
+                      },
+                      "close": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "since": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "when": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "boolean"
+                                  ]
+                                },
+                                "minItems": 1
+                              }
+                            ]
+                          }
+                        },
+                        "target": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "targets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "selector": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "primary": {
+                                "type": "boolean"
+                              },
+                              "padding": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "radius": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "auto"
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "selector"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        },
+                        "title": {
+                          "type": "string",
+                          "default": ""
+                        },
+                        "body": {
+                          "type": "string",
+                          "default": ""
+                        },
+                        "media": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "image",
+                                "gif",
+                                "video"
+                              ],
+                              "default": "image"
+                            },
+                            "src": {
+                              "type": "string"
+                            },
+                            "alt": {
+                              "type": "string"
+                            },
+                            "aspectRatio": {
+                              "type": "string",
+                              "pattern": "^\\d+(\\.\\d+)?\\/\\d+(\\.\\d+)?$"
+                            },
+                            "fit": {
+                              "type": "string",
+                              "enum": [
+                                "cover",
+                                "contain"
+                              ]
+                            },
+                            "position": {
+                              "type": "string",
+                              "enum": [
+                                "top",
+                                "bottom"
+                              ]
+                            },
+                            "maxHeight": {
+                              "type": "integer",
+                              "minimum": 40,
+                              "maximum": 800
+                            },
+                            "controls": {
+                              "type": "boolean"
+                            },
+                            "autoplay": {
+                              "type": "boolean"
+                            },
+                            "loop": {
+                              "type": "boolean"
+                            },
+                            "muted": {
+                              "type": "boolean"
+                            },
+                            "expandable": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "src"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "advanceOn": {
+                          "type": "object",
+                          "properties": {
+                            "selector": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "event": {
+                              "type": "string",
+                              "enum": [
+                                "click",
+                                "input",
+                                "change",
+                                "submit",
+                                "mouseenter"
+                              ],
+                              "default": "click"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "beaconPosition": {
+                          "type": "string",
+                          "enum": [
+                            "top-right",
+                            "top-left",
+                            "bottom-right",
+                            "bottom-left",
+                            "center"
+                          ]
+                        },
+                        "responsive": {
+                          "type": "object",
+                          "properties": {
+                            "mobile": {
+                              "type": "object",
+                              "properties": {
+                                "enabled": {
+                                  "type": "boolean"
+                                },
+                                "target": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "targets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "selector": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "primary": {
+                                        "type": "boolean"
+                                      },
+                                      "padding": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "const": "auto"
+                                          },
+                                          {
+                                            "type": "number",
+                                            "minimum": 0
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "selector"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "minItems": 1
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "body": {
+                                  "type": "string"
+                                },
+                                "placement": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "top",
+                                    "bottom",
+                                    "left",
+                                    "right",
+                                    "center"
+                                  ]
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "radius": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "auto"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    }
+                                  ]
+                                },
+                                "animation": {
+                                  "type": "string",
+                                  "enum": [
+                                    "morph",
+                                    "fade",
+                                    "none"
+                                  ]
+                                },
+                                "backdrop": {
+                                  "type": "boolean"
+                                },
+                                "backdropClick": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ignore",
+                                    "close",
+                                    "next"
+                                  ]
+                                },
+                                "missingTarget": {
+                                  "type": "string",
+                                  "enum": [
+                                    "skip",
+                                    "center",
+                                    "error"
+                                  ]
+                                },
+                                "waitForTargetMs": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "allowInteraction": {
+                                  "type": "boolean"
+                                },
+                                "overlap": {
+                                  "type": "string",
+                                  "enum": [
+                                    "avoid",
+                                    "allow"
+                                  ]
+                                },
+                                "draggable": {
+                                  "type": "boolean"
+                                },
+                                "floating": {
+                                  "type": "boolean"
+                                },
+                                "floatingPosition": {
+                                  "type": "string",
+                                  "enum": [
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right",
+                                    "center"
+                                  ]
+                                },
+                                "scroll": {
+                                  "type": "string",
+                                  "enum": [
+                                    "smooth",
+                                    "auto",
+                                    "none"
+                                  ]
+                                },
+                                "lockScroll": {
+                                  "type": "boolean"
+                                },
+                                "showProgress": {
+                                  "type": "string",
+                                  "enum": [
+                                    "counter",
+                                    "dots",
+                                    "bar",
+                                    "both",
+                                    "none"
+                                  ]
+                                },
+                                "showClose": {
+                                  "type": "boolean"
+                                },
+                                "showSkip": {
+                                  "type": "boolean"
+                                },
+                                "showPrev": {
+                                  "type": "boolean"
+                                },
+                                "ringPulse": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "tablet": {
+                              "type": "object",
+                              "properties": {
+                                "enabled": {
+                                  "type": "boolean"
+                                },
+                                "target": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "targets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "selector": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "primary": {
+                                        "type": "boolean"
+                                      },
+                                      "padding": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "const": "auto"
+                                          },
+                                          {
+                                            "type": "number",
+                                            "minimum": 0
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "selector"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "minItems": 1
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "body": {
+                                  "type": "string"
+                                },
+                                "placement": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "top",
+                                    "bottom",
+                                    "left",
+                                    "right",
+                                    "center"
+                                  ]
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "radius": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "auto"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    }
+                                  ]
+                                },
+                                "animation": {
+                                  "type": "string",
+                                  "enum": [
+                                    "morph",
+                                    "fade",
+                                    "none"
+                                  ]
+                                },
+                                "backdrop": {
+                                  "type": "boolean"
+                                },
+                                "backdropClick": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ignore",
+                                    "close",
+                                    "next"
+                                  ]
+                                },
+                                "missingTarget": {
+                                  "type": "string",
+                                  "enum": [
+                                    "skip",
+                                    "center",
+                                    "error"
+                                  ]
+                                },
+                                "waitForTargetMs": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "allowInteraction": {
+                                  "type": "boolean"
+                                },
+                                "overlap": {
+                                  "type": "string",
+                                  "enum": [
+                                    "avoid",
+                                    "allow"
+                                  ]
+                                },
+                                "draggable": {
+                                  "type": "boolean"
+                                },
+                                "floating": {
+                                  "type": "boolean"
+                                },
+                                "floatingPosition": {
+                                  "type": "string",
+                                  "enum": [
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right",
+                                    "center"
+                                  ]
+                                },
+                                "scroll": {
+                                  "type": "string",
+                                  "enum": [
+                                    "smooth",
+                                    "auto",
+                                    "none"
+                                  ]
+                                },
+                                "lockScroll": {
+                                  "type": "boolean"
+                                },
+                                "showProgress": {
+                                  "type": "string",
+                                  "enum": [
+                                    "counter",
+                                    "dots",
+                                    "bar",
+                                    "both",
+                                    "none"
+                                  ]
+                                },
+                                "showClose": {
+                                  "type": "boolean"
+                                },
+                                "showSkip": {
+                                  "type": "boolean"
+                                },
+                                "showPrev": {
+                                  "type": "boolean"
+                                },
+                                "ringPulse": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "desktop": {
+                              "type": "object",
+                              "properties": {
+                                "enabled": {
+                                  "type": "boolean"
+                                },
+                                "target": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "targets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "selector": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "primary": {
+                                        "type": "boolean"
+                                      },
+                                      "padding": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "const": "auto"
+                                          },
+                                          {
+                                            "type": "number",
+                                            "minimum": 0
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "selector"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "minItems": 1
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "body": {
+                                  "type": "string"
+                                },
+                                "placement": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "top",
+                                    "bottom",
+                                    "left",
+                                    "right",
+                                    "center"
+                                  ]
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "radius": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "auto"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    }
+                                  ]
+                                },
+                                "animation": {
+                                  "type": "string",
+                                  "enum": [
+                                    "morph",
+                                    "fade",
+                                    "none"
+                                  ]
+                                },
+                                "backdrop": {
+                                  "type": "boolean"
+                                },
+                                "backdropClick": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ignore",
+                                    "close",
+                                    "next"
+                                  ]
+                                },
+                                "missingTarget": {
+                                  "type": "string",
+                                  "enum": [
+                                    "skip",
+                                    "center",
+                                    "error"
+                                  ]
+                                },
+                                "waitForTargetMs": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "allowInteraction": {
+                                  "type": "boolean"
+                                },
+                                "overlap": {
+                                  "type": "string",
+                                  "enum": [
+                                    "avoid",
+                                    "allow"
+                                  ]
+                                },
+                                "draggable": {
+                                  "type": "boolean"
+                                },
+                                "floating": {
+                                  "type": "boolean"
+                                },
+                                "floatingPosition": {
+                                  "type": "string",
+                                  "enum": [
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right",
+                                    "center"
+                                  ]
+                                },
+                                "scroll": {
+                                  "type": "string",
+                                  "enum": [
+                                    "smooth",
+                                    "auto",
+                                    "none"
+                                  ]
+                                },
+                                "lockScroll": {
+                                  "type": "boolean"
+                                },
+                                "showProgress": {
+                                  "type": "string",
+                                  "enum": [
+                                    "counter",
+                                    "dots",
+                                    "bar",
+                                    "both",
+                                    "none"
+                                  ]
+                                },
+                                "showClose": {
+                                  "type": "boolean"
+                                },
+                                "showSkip": {
+                                  "type": "boolean"
+                                },
+                                "showPrev": {
+                                  "type": "boolean"
+                                },
+                                "ringPulse": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "placement": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "top",
+                            "bottom",
+                            "left",
+                            "right",
+                            "center"
+                          ]
+                        },
+                        "padding": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "radius": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "auto"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          ]
+                        },
+                        "animation": {
+                          "type": "string",
+                          "enum": [
+                            "morph",
+                            "fade",
+                            "none"
+                          ]
+                        },
+                        "backdrop": {
+                          "type": "boolean"
+                        },
+                        "backdropClick": {
+                          "type": "string",
+                          "enum": [
+                            "ignore",
+                            "close",
+                            "next"
+                          ]
+                        },
+                        "missingTarget": {
+                          "type": "string",
+                          "enum": [
+                            "skip",
+                            "center",
+                            "error"
+                          ]
+                        },
+                        "waitForTargetMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "allowInteraction": {
+                          "type": "boolean"
+                        },
+                        "overlap": {
+                          "type": "string",
+                          "enum": [
+                            "avoid",
+                            "allow"
+                          ]
+                        },
+                        "draggable": {
+                          "type": "boolean"
+                        },
+                        "floating": {
+                          "type": "boolean"
+                        },
+                        "floatingPosition": {
+                          "type": "string",
+                          "enum": [
+                            "top-left",
+                            "top-right",
+                            "bottom-left",
+                            "bottom-right",
+                            "center"
+                          ]
+                        },
+                        "scroll": {
+                          "type": "string",
+                          "enum": [
+                            "smooth",
+                            "auto",
+                            "none"
+                          ]
+                        },
+                        "lockScroll": {
+                          "type": "boolean"
+                        },
+                        "showProgress": {
+                          "type": "string",
+                          "enum": [
+                            "counter",
+                            "dots",
+                            "bar",
+                            "both",
+                            "none"
+                          ]
+                        },
+                        "showClose": {
+                          "type": "boolean"
+                        },
+                        "showSkip": {
+                          "type": "boolean"
+                        },
+                        "showPrev": {
+                          "type": "boolean"
+                        },
+                        "ringPulse": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "steps"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "tours"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "id",
-        "steps"
-      ],
-      "additionalProperties": false
+      ]
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"

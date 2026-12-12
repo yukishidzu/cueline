@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../packages/schema/schema.json
+version: 1
+tours:
+  - id: tabletop-tutorial
+    name: Tabletop Interactive Tutorial
+    version: 1
+    mode: tour
+    style:
+      preset: tabletop
+      borderRadius: 16
+    defaults:
+      showProgress: both
+      showClose: true
+      ringPulse: true
+      padding: 6
+    steps:
+      - id: arena-overview
+        target: "#tabletop-arena"
+        overlap: allow
+        placement: top
+        title: "$t:tour.tabletop.arena.title"
+        body: "$t:tour.tabletop.arena.body"
+      - id: roll-dice
+        target: "#tabletop-dice-btn"
+        placement: top
+        allowInteraction: true
+        advanceOn:
+          event: click
+        title: "$t:tour.tabletop.dice.title"
+        body: "$t:tour.tabletop.dice.body"
+      - id: play-card
+        targets:
+          - selector: "#tabletop-hand"
+            primary: true
+            padding: 8
+          - selector: "#tabletop-mana"
+            padding: 6
+        placement: top
+        allowInteraction: true
+        advanceOn:
+          event: click
+          selector: ".tabletop-card"
+        title: "$t:tour.tabletop.hand.title"
+        body: "$t:tour.tabletop.hand.body"
+      - id: finish-turn
+        target: "#tabletop-end-turn"
+        placement: left
+        allowInteraction: true
+        advanceOn:
+          event: click
+        title: "$t:tour.tabletop.end.title"
+        body: "$t:tour.tabletop.end.body"
+
+  - id: tabletop-beacons
+    name: Tabletop Board Hotspots
+    version: 1
+    mode: beacons
+    style:
+      preset: tabletop
+    steps:
+      - id: deck-beacon
+        target: "#tabletop-deck"
+        beaconPosition: top-right
+        title: "$t:tour.tabletop.beacon.deck.title"
+        body: "$t:tour.tabletop.beacon.deck.body"
+      - id: mana-beacon
+        target: "#tabletop-mana"
+        beaconPosition: top-right
+        title: "$t:tour.tabletop.beacon.mana.title"
+        body: "$t:tour.tabletop.beacon.mana.body"
+      - id: dice-beacon
+        target: "#tabletop-dice-btn"
+        beaconPosition: top-right
+        title: "$t:tour.tabletop.beacon.dice.title"
+        body: "$t:tour.tabletop.beacon.dice.body"
+      - id: hand-beacon
+        target: "#tabletop-hand"
+        beaconPosition: top-left
+        title: "$t:tour.tabletop.beacon.hand.title"
+        body: "$t:tour.tabletop.beacon.hand.body"
+
+  - id: tabletop-coach
+    name: Turn Contextual Hint
+    version: 1
+    mode: coach
+    style:
+      preset: tabletop
+    steps:
+      - id: turn-tip
+        target: "#tabletop-end-turn"
+        placement: top
+        title: "$t:tour.tabletop.coach.title"
+        body: "$t:tour.tabletop.coach.body"

@@ -1,3 +1,4 @@
+import type { StyleConfig } from '@cueline/schema';
 import type { Rect } from './geometry';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -13,9 +14,11 @@ let overlayId = 0;
 
 export class SpotlightOverlay {
   readonly root: HTMLDivElement;
+  private readonly _backdrop: SVGRectElement;
   private readonly _cutouts: SVGGElement;
   private readonly _rings: SVGGElement;
   private _rects: Rect[] = [];
+  private _pulse = false;
 
   constructor(zIndex: number, allowInteraction: boolean, onBackdrop: () => void) {
     this.root = document.createElement('div');
@@ -35,19 +38,35 @@ export class SpotlightOverlay {
     this._cutouts = document.createElementNS(svgNamespace, 'g');
     mask.append(background, this._cutouts);
     defs.append(mask);
-    const backdrop = document.createElementNS(svgNamespace, 'rect');
-    backdrop.setAttribute('class', 'cl-backdrop');
-    backdrop.setAttribute('width', '100%');
-    backdrop.setAttribute('height', '100%');
-    backdrop.setAttribute('mask', `url(#${maskId})`);
+    this._backdrop = document.createElementNS(svgNamespace, 'rect');
+    this._backdrop.setAttribute('class', 'cl-backdrop');
+    this._backdrop.setAttribute('width', '100%');
+    this._backdrop.setAttribute('height', '100%');
+    this._backdrop.setAttribute('mask', `url(#${maskId})`);
     this._rings = document.createElementNS(svgNamespace, 'g');
-    svg.append(defs, backdrop, this._rings);
+    svg.append(defs, this._backdrop, this._rings);
     this.root.append(svg);
     this.root.style.pointerEvents = allowInteraction ? 'none' : 'auto';
     this.root.addEventListener('click', (event) => {
-      if (event.target === backdrop || event.target === svg || event.target === this.root) onBackdrop();
+      if (event.target === this._backdrop || event.target === svg || event.target === this.root) onBackdrop();
     });
     document.body.append(this.root);
+  }
+
+  configure(showBackdrop: boolean, allowInteraction: boolean, ringPulse: boolean, style?: StyleConfig): void {
+    this._backdrop.style.display = showBackdrop ? '' : 'none';
+    this.root.style.pointerEvents = allowInteraction ? 'none' : 'auto';
+    this._pulse = ringPulse;
+    const setVar = (name: string, value?: string | number) => {
+      if (value === undefined) this.root.style.removeProperty(name);
+      else this.root.style.setProperty(name, String(value));
+    };
+    setVar('--cl-ring', style?.ringColor);
+    setVar('--cl-ring-width', style?.ringWidth);
+    setVar('--cl-backdrop-color', style?.backdropColor);
+    setVar('--cl-backdrop-opacity', style?.backdropOpacity);
+    if (style?.preset) this.root.dataset.preset = style.preset;
+    else delete this.root.dataset.preset;
   }
 
   getRects(): Rect[] {
@@ -56,7 +75,7 @@ export class SpotlightOverlay {
 
   render(rects: Rect[]): void {
     this._rects = rects;
-    this.draw(rects);
+    this._draw(rects);
   }
 
   fadeIn(): Promise<void> {
@@ -65,7 +84,7 @@ export class SpotlightOverlay {
     return handle.finished.then(() => undefined, () => undefined);
   }
 
-  private draw(rects: Rect[]): void {
+  private _draw(rects: Rect[]): void {
     this._cutouts.replaceChildren();
     this._rings.replaceChildren();
     for (const rect of rects) {
@@ -77,7 +96,7 @@ export class SpotlightOverlay {
       cutout.setAttribute('rx', String(rect.radius ?? 0));
       cutout.setAttribute('fill', 'black');
       const ring = document.createElementNS(svgNamespace, 'rect');
-      ring.setAttribute('class', 'cl-highlight-ring');
+      ring.setAttribute('class', this._pulse ? 'cl-highlight-ring cl-ring-pulse' : 'cl-highlight-ring');
       for (const attribute of ['x', 'y', 'width', 'height', 'rx']) {
         ring.setAttribute(attribute, cutout.getAttribute(attribute) ?? '0');
       }

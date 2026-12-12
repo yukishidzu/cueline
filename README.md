@@ -4,12 +4,13 @@ Cueline is an open-source, config-driven UI tour and spotlight engine for the we
 
 The engine is intentionally domain-agnostic. It makes no assumptions about your product, industry, roles, or design system; context keys and tour content are entirely application-defined, so the same runtime fits onboarding, enterprise admin consoles, dashboards, and internal tools.
 
-The repository contains the v0.1 alpha runtime packages. The visual Studio and browser extension will live in a separate `cueline-devtools` repository.
+The repository contains the Cueline runtime packages, the in-page visual DevTools Studio (`@cueline/devtools`), and the Chrome DevTools browser extension (`packages/devtools-extension`).
 
 ## Why Cueline
 
-- **Declarative tours:** content, targeting, conditions, media, and defaults live in Git-friendly configuration files.
-- **Small runtime:** `@cueline/core` has no heavy runtime dependencies and is checked against a 10 kB gzip budget.
+- **Declarative tours, coach hints & beacons:** content, targeting, `advanceOn` triggers, conditions, custom styles, and defaults live in single files or a unified `cueline.config.yaml` bundle.
+- **Small runtime:** `@cueline/core` has zero heavy runtime dependencies and is checked against a 14 kB gzip budget.
+- **Vue-DevTools-style Studio & Chrome Extension:** inspect any DOM block on the page (or `$0` in Chrome's `Elements` panel), compose `#id` / `.class` / `data-*` selectors, preview live, and save straight into your `.cueline.yaml` config file on disk via `@cueline/vite`.
 - **Multi-spotlight:** highlight several independent elements, morph between steps, and position the popover in free space.
 - **Safe rich text:** use micro-Markdown and inline UI tokens without raw HTML or `innerHTML`.
 - **Framework friendly:** use Vanilla JavaScript or React, with server-side rendering safe imports.
@@ -19,10 +20,12 @@ The repository contains the v0.1 alpha runtime packages. The visual Studio and b
 
 | Package | Purpose |
 | --- | --- |
-| `@cueline/schema` | Zod schemas, TypeScript types, and `schema.json` for editor completion |
-| `@cueline/core` | Tour runtime, SVG mask, free-space positioning, text renderer, and Bridge v1 |
-| `@cueline/vite` | Build-time YAML/JSON compilation, validation, source diagnostics, and HMR |
-| `@cueline/react` | `CuelineProvider`, `CuelineTrigger`, and `useCueline()` |
+| `@cueline/schema` | Zod schemas, TypeScript types (`TourConfig`, `CuelineBundleConfig`, `StyleConfig`), and `schema.json` |
+| `@cueline/core` | Tour, Coach, and Beacons runtime, SVG mask, style presets (`tabletop`, `glass`, `midnight`), `advanceOn`, and Bridge |
+| `@cueline/devtools` | In-page Shadow-DOM DevTools dock, Element Picker, CSS selector composer, and config exporter |
+| `@cueline/devtools-extension` | Chrome DevTools Manifest V3 extension (`Cueline` panel + `Elements` `$0` sidebar) |
+| `@cueline/vite` | Build-time YAML/JSON compilation, unified `cueline.config.yaml` support, and DevTools disk-save RPC |
+| `@cueline/react` | `CuelineProvider`, `CuelineTrigger`, `useCueline()`, and `useCuelineState()` |
 
 ## Quick start
 
@@ -221,9 +224,26 @@ It also includes role-specific versioned updates, nested scrolling, live SVG clo
 
 The **Documentation** tab is a searchable wiki covering the full implementation: packages, installation, configuration, placement, animation order, text safety, accessibility, localization, progress, Bridge/React, the playground scenarios, and the API. Open it directly at `#docs`.
 
-## Roadmap
+## Modes, Interactive Triggers, Scroll Lock & Media
 
-The v0.1 scope is guided tours (`mode: tour`). Interactive Coach, Beacons, Vue, runtime YAML parsing, and the visual DevTools are planned separately. The core already exposes Bridge v1 for the upcoming Studio and browser extension.
+Cueline supports three guidance modes and unified `cueline.config.yaml` bundles:
+
+- **`mode: tour`** — guided step-by-step spotlight tours. Add `advanceOn: { event: 'click' }` (or `'input'`, `'change'`) to auto-advance when the user interacts with a highlighted game card, dice button, or form field.
+- **`mode: coach`** — non-blocking contextual hints (`backdrop: false`, `ringPulse: true`, `showClose: true` by default) so gameplay or app interaction stays completely open.
+- **`mode: beacons`** — pulsing interactive hotspot pins (`beaconPosition: 'top-right'`) anchored to board/UI elements that open rich popovers on click.
+- **Scroll & Click Control**: set `lockScroll: true` to freeze page scrolling while a step window is open (`wheel`, `touchmove`, and scroll keys blocked outside the card); control clicks with `allowInteraction: false` (blocks all clicks even when `backdrop: false`) vs `allowInteraction: true`.
+- **Rich Media (`image`, `gif`, `video`)**: configure `position: 'top' | 'bottom'`, `fit: 'cover' | 'contain'`, `aspectRatio`, `maxHeight`, `controls: true` (Pause/Play/Replay for GIFs and videos), and `expandable: true` (click-to-zoom lightbox).
+
+Built-in `style.preset` themes include `default`, `tabletop` (parchment & gold accents ideal for board games), `glass`, `midnight`, and `high-contrast`, alongside fine-grained `accentColor`, `surfaceColor`, `ringColor`, `ringWidth`, `backdropOpacity`, `borderRadius`, `maxWidth`, and `showProgress: 'counter' | 'dots' | 'bar' | 'both' | 'none'`.
+
+## Cueline Studio Browser Extension
+
+Your host application stays completely clean (`@cueline/vite` does not inject DevTools UI into your site by default). Author tours from the standalone Manifest V3 extension (`packages/devtools-extension/dist`):
+
+1. Run `pnpm build`, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `packages/devtools-extension/dist`.
+2. **Side Panel**: click the **Cueline Studio** icon in Chrome's toolbar to open the minimalist Step Builder side-by-side with any page (works even on strict CSP pages via `chrome.scripting`).
+3. **DevTools (`F12`)**: open the **Cueline** panel for the full Step Builder, or select any DOM node in Chrome's **Elements** tab to inspect `$0` in the **Cueline** sidebar pane.
+4. **Multi-Element Picker & Vite Sync**: click **Pick Element** or **Pick Multiple** to click one or several blocks on screen (numbered live frames), compose `#id` / `.class` / `data-*` selectors, insert Markdown + Images/GIFs/Videos, click **Next Step**, and save directly to `src/cueline.config.yaml` via `@cueline/vite` (including uploading media files to `public/cueline/`).
 
 ## License
 

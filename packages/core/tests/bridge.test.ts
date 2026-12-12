@@ -27,6 +27,11 @@ describe('Bridge v1', () => {
     unsubscribe();
     bridge.stop();
     expect(bridge.getState().isRunning).toBe(false);
+    bridge.setStudioActive?.(true);
+    expect(bridge.isStudioActive?.()).toBe(true);
+    expect(await bridge.startTour('welcome')).toBe(false);
+    bridge.setStudioActive?.(false);
+    expect(bridge.isStudioActive?.()).toBe(false);
     cleanup();
     expect(window.__CUELINE_BRIDGE__).toBeUndefined();
     cueline.destroy();

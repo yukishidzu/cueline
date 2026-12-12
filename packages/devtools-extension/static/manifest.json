@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Cueline Studio",
+  "version": "0.3.0",
+  "description": "Standalone minimalist Side Panel and DevTools extension for building Cueline UI tours and hints.",
+  "permissions": ["sidePanel", "activeTab", "scripting", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.global.js"
+  },
+  "action": {
+    "default_title": "Open Cueline Studio"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "devtools_page": "devtools.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["page-agent.global.js", "icon.svg"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

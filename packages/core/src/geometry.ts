@@ -14,6 +14,7 @@ export interface PositionInput {
   viewport: { width: number; height: number };
   popover: { width: number; height: number };
   placement?: Placement;
+  overlap?: 'avoid' | 'allow';
   previous?: { x: number; y: number };
 }
 
@@ -28,7 +29,7 @@ type Candidate = { x: number; y: number; placement: PositionResult['placement'] 
 
 const margin = 12;
 const gap = 14;
-const overlap = (a: Rect, b: Rect) =>
+const overlapArea = (a: Rect, b: Rect) =>
   Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
@@ -45,7 +46,7 @@ export function dockSide(
 }
 
 export function findPopoverPosition(input: PositionInput): PositionResult {
-  const { viewport, popover, targets, placement = 'auto', previous } = input;
+  const { viewport, popover, targets, placement = 'auto', overlap = 'avoid', previous } = input;
   const width = Math.min(popover.width, viewport.width - margin * 2);
   const height = Math.min(popover.height, viewport.height - margin * 2);
   const dock = (): PositionResult => ({
@@ -119,13 +120,13 @@ export function findPopoverPosition(input: PositionInput): PositionResult {
       x: clamp(raw.x, margin, viewport.width - width - margin),
       y: clamp(raw.y, margin, viewport.height - height - margin),
     };
-    const area = obstacles.reduce((sum, obstacle) => sum + overlap({ ...candidate, width, height }, obstacle), 0);
+    const area = obstacles.reduce((sum, obstacle) => sum + overlapArea({ ...candidate, width, height }, obstacle), 0);
     const distance = Math.hypot(candidate.x + width / 2 - center.x, candidate.y + height / 2 - center.y);
     const hysteresis = previous && candidate.placement === previousSide(previous, primary) ? 20 : 0;
     const score = area * 1000 + distance - hysteresis;
     if (!best || score < best.score) best = { ...candidate, score, clean: area === 0 };
   }
-  if (!best || !best.clean) return dock();
+  if (!best || (!best.clean && overlap !== 'allow')) return dock();
   return { x: best.x, y: best.y, placement: best.placement, docked: false };
 }
 

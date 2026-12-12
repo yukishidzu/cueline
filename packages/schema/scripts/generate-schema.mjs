@@ -1,9 +1,9 @@
 import { writeFile } from 'node:fs/promises';
 import { zodToJsonSchema } from 'zod-to-json-schema';
-import { tourConfigSchema } from '../dist/index.js';
+import { cuelineFileSchema } from '../dist/index.js';
 
-const schema = zodToJsonSchema(tourConfigSchema, {
-  name: 'CuelineTour',
+const schema = zodToJsonSchema(cuelineFileSchema, {
+  name: 'CuelineConfig',
   $refStrategy: 'none',
 });
 

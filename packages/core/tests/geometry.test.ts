@@ -85,4 +85,13 @@ describe('findPopoverPosition', () => {
     const result = findPopoverPosition({ targets: [], primaryIndex: 0, viewport, popover });
     expect(result).toMatchObject({ x: 520, y: 340, placement: 'center' });
   });
+
+  it('respects overlap: allow on full-screen board targets without forcing dock', () => {
+    const hugeBoard = { x: 10, y: 10, width: 1260, height: 780 };
+    const avoided = findPopoverPosition({ targets: [hugeBoard], primaryIndex: 0, viewport, popover, placement: 'top', overlap: 'avoid' });
+    expect(avoided.docked).toBe(true);
+    const allowed = findPopoverPosition({ targets: [hugeBoard], primaryIndex: 0, viewport, popover, placement: 'top', overlap: 'allow' });
+    expect(allowed.docked).toBe(false);
+    expect(allowed.placement).toBe('top');
+  });
 });

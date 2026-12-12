@@ -69,4 +69,19 @@ describe('safe rich text', () => {
       { type: 'element', value: '#save' },
     ]);
   });
+
+  it('clones an SVG when icon-of targets the <svg> element directly', () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'dice-svg';
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', '12');
+    circle.setAttribute('cy', '12');
+    circle.setAttribute('r', '8');
+    svg.append(circle);
+    document.body.append(svg);
+    const host = document.createElement('div');
+    appendInline(host, 'Roll {{icon-of:#dice-svg}}');
+    expect(host.querySelector('svg circle')?.getAttribute('r')).toBe('8');
+    svg.remove();
+  });
 });

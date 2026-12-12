@@ -1,4 +1,13 @@
-import type { StepDefaults, TourConfig, TourLabels, TourStep } from '@cueline/schema';
+import type {
+  CuelineBundleConfig,
+  StepDefaults,
+  StyleConfig,
+  ThemeMode,
+  TourConfig,
+  TourLabels,
+  TourMode,
+  TourStep,
+} from '@cueline/schema';
 
 export type ContextValue = string | boolean;
 export type CuelineContext = Record<string, ContextValue>;
@@ -25,6 +34,7 @@ export interface PopoverRenderProps {
   next: () => void;
   previous: () => void;
   skip: () => void;
+  close: () => void;
 }
 
 export interface ContextSchemaEntry {
@@ -37,13 +47,17 @@ export interface CuelineOptions {
   locale?: 'en' | 'ru';
   labels?: TourLabels;
   defaults?: StepDefaults;
+  style?: StyleConfig;
   storage?: StorageAdapter;
+  storagePrefix?: string;
   resolveText?: (value: string) => string;
   actions?: Record<string, () => void>;
   icons?: Record<string, SVGElement | (() => SVGElement)>;
   context?: CuelineContext;
   contextSchema?: ContextSchemaEntry[];
-  theme?: 'auto' | 'light' | 'dark';
+  theme?: ThemeMode;
+  keyboard?: boolean;
+  closeOnEscape?: boolean;
   zIndex?: number;
   debug?: boolean;
   devtools?: boolean;
@@ -58,18 +72,25 @@ export interface StartOptions {
 
 export interface CuelineState {
   activeTourId: string | null;
+  mode: TourMode | null;
   stepIndex: number;
+  activeStepNumber: number;
+  eligibleStepsCount: number;
   isRunning: boolean;
+  isPreview: boolean;
 }
 
 export type CuelineEvent =
-  | { type: 'start'; tourId: string }
+  | { type: 'start'; tourId: string; mode?: TourMode }
   | { type: 'step'; tourId: string; step: TourStep; stepIndex: number }
+  | { type: 'beacon-open' | 'beacon-close'; tourId: string; stepIndex: number }
   | { type: 'complete' | 'skip' | 'stop'; tourId: string }
+  | { type: 'change'; tourId: string | null }
   | { type: 'error'; tourId: string | null; error: Error };
 
 export interface Cueline {
-  register(config: TourConfig | TourConfig[]): () => void;
+  register(config: TourConfig | TourConfig[] | CuelineBundleConfig): () => void;
+  configure(options: Partial<CuelineOptions>): void;
   start(tourId: string, options?: StartOptions): Promise<boolean>;
   preview(config: TourConfig, stepIndex?: number): Promise<boolean>;
   next(): Promise<void>;
@@ -82,7 +103,11 @@ export interface Cueline {
   getContext(): CuelineContext;
   getState(): CuelineState;
   getRegisteredTours(): TourConfig[];
+  getProgress(tourId: string): Promise<TourProgress | null>;
+  resetProgress(tourId?: string): Promise<void>;
   notifyRouteChange(path: string): void;
+  setStudioActive(active: boolean): void;
+  isStudioActive(): boolean;
   on(listener: (event: CuelineEvent) => void): () => void;
   destroy(): void;
   readonly options: CuelineOptions;

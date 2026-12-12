@@ -2,7 +2,7 @@ export { createCueline } from './engine';
 export { findPopoverPosition } from './geometry';
 export { getViewport, matchesRoute, matchesWhen } from './conditions';
 export { createLocalStorageAdapter } from './storage';
-export { appendInline, isSafeLink, renderRichText, sanitizeSvg, tokenizeInline } from './tokens';
+export { appendInline, isSafeLink, isSafeMedia, renderRichText, sanitizeSvg, tokenizeInline } from './tokens';
 export type { InlineToken, TokenEnvironment } from './tokens';
 export type { Rect, PositionInput, PositionResult } from './geometry';
 export type {
@@ -19,9 +19,21 @@ export type {
   TourProgress,
 } from './types';
 export type {
+  AdvanceEvent,
+  AdvanceOn,
+  BackdropClick,
+  BeaconPosition,
+  CuelineBundleConfig,
+  CuelineBundleInput,
+  CuelineFileConfig,
   FloatingPosition,
   Placement,
+  ProgressStyle,
+  ScrollBehavior,
   StepDefaults,
+  StyleConfig,
+  StylePreset,
+  ThemeMode,
   TourConfig,
   TourConfigInput,
   TourLabels,

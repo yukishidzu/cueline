@@ -1,0 +1,21 @@
+{
+  "name": "@cueline/devtools-extension",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Chrome DevTools extension for Cueline (DevTools Panel + Elements $0 Sidebar)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsup && node scripts/copy-static.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cueline/core": "workspace:*",
+    "@cueline/devtools": "workspace:*",
+    "@cueline/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

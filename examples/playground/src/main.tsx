@@ -3,6 +3,7 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@cueline/core/style.css';
 import './styles.css';
+import commonConfig from './cueline.config.yaml';
 import { Documentation } from './Documentation';
 import { translateTour, uiCopy } from './i18n';
 import type { Locale } from './i18n';
@@ -13,6 +14,7 @@ import scenarioLate from './scenario-late.cueline.yaml';
 import scenarioMedia from './scenario-media.cueline.yaml';
 import scenarioMulti from './scenario-multi.cueline.yaml';
 import scenarioPlacement from './scenario-placement.cueline.yaml';
+import { TabletopBoard } from './TabletopBoard';
 import welcomeTour from './welcome.cueline.yaml';
 import workspaceTour from './workspace.cueline.yaml';
 
@@ -101,19 +103,7 @@ function StateLab({ locale }: { locale: Locale }) {
   };
   const reset = () => {
     cueline.stop();
-    for (const id of [
-      'welcome',
-      'workspace-update',
-      'scenario-multi',
-      'scenario-placement',
-      'scenario-late',
-      'scenario-fallback',
-      'scenario-media',
-      'scenario-interactive',
-      'scenario-floating',
-    ]) {
-      localStorage.removeItem(`cueline:${id}`);
-    }
+    void cueline.resetProgress();
     setLateVisible(false);
     setChecked(false);
     setResetDone(true);
@@ -218,6 +208,7 @@ function Playground() {
 
   return (
     <CuelineProvider
+      config={commonConfig}
       tours={tours}
       options={{
         locale,
@@ -245,10 +236,14 @@ function Playground() {
           <p className="intro">{copy.intro}</p>
           <div className="actions">
             <CuelineTrigger className="primary-action" tour="welcome" data-cueline="new-tour">{copy.start}</CuelineTrigger>
+            <CuelineTrigger className="tabletop-trigger" tour="tabletop-tutorial">
+              {locale === 'ru' ? 'Тур по настолке' : 'Tabletop Tutorial'}
+            </CuelineTrigger>
             <CuelineTrigger className="secondary-action" tour="workspace-update" onlyNew>{copy.whatsNew}</CuelineTrigger>
             <CuelineTrigger className="ghost-action" tour="scenario-interactive">{copy.interactive}</CuelineTrigger>
           </div>
         </section>
+        <TabletopBoard locale={locale} />
         <section className="workspace" data-cueline="board">
           <div className="board-heading">
             <div>

@@ -241,6 +241,33 @@ const tourEn: Record<string, string> = {
   'tour.scenario.floating.overlay.title': 'Overlap when nothing fits',
   'tour.scenario.floating.overlay.body':
     '`placement: center` with `overlap: allow` keeps the card over the area.\nEvery option can be set globally, per tour, or per step.',
+  'tour.tabletop.arena.title': 'Welcome to the Tabletop Arena',
+  'tour.tabletop.arena.body':
+    'This interactive tutorial runs from `src/cueline.config.yaml` with the **tabletop** style preset, progress bar, and pulsing gold ring.',
+  'tour.tabletop.dice.title': 'Roll the Dice Cup',
+  'tour.tabletop.dice.body':
+    'Click the highlighted **Roll 2d6** button right now!\nThanks to `advanceOn: { event: click }`, rolling the dice advances the tutorial automatically.',
+  'tour.tabletop.hand.title': 'Play a Card Using Mana',
+  'tour.tabletop.hand.body':
+    'Multi-spotlight highlights your **Hand** and **Mana Crystals** together.\nClick any `.tabletop-card` in your hand to play it onto the battlefield.',
+  'tour.tabletop.end.title': 'Finish Your Turn',
+  'tour.tabletop.end.body':
+    'Click **End Turn →** to complete the round and finish the onboarding!',
+  'tour.tabletop.beacon.deck.title': 'Draw Deck',
+  'tour.tabletop.beacon.deck.body':
+    'Click the deck to draw up to 5 cards into your hand.',
+  'tour.tabletop.beacon.mana.title': 'Mana Crystal Pool',
+  'tour.tabletop.beacon.mana.body':
+    'Refills to **3 💎** every round. Rolling **8+** on 2d6 grants +1 bonus mana!',
+  'tour.tabletop.beacon.dice.title': '2d6 Fate Dice',
+  'tour.tabletop.beacon.dice.body':
+    'Roll at any time during your Action Phase to test your luck.',
+  'tour.tabletop.beacon.hand.title': 'Player Hand',
+  'tour.tabletop.beacon.hand.body':
+    'Click any card to deploy creatures, shields, or spells onto the table.',
+  'tour.tabletop.coach.title': 'Ready to pass the turn?',
+  'tour.tabletop.coach.body':
+    '`mode: coach` renders a non-blocking contextual hint without darkening the game board. You can keep playing freely!',
 };
 
 const tourRu: typeof tourEn = {
@@ -326,6 +353,33 @@ const tourRu: typeof tourEn = {
   'tour.scenario.floating.overlay.title': 'Перекрытие, когда ничего не влезает',
   'tour.scenario.floating.overlay.body':
     '`placement: center` и `overlap: allow` оставляют карточку поверх области.\nЛюбую опцию можно задать глобально, на тур или на шаг.',
+  'tour.tabletop.arena.title': 'Добро пожаловать за игровой стол',
+  'tour.tabletop.arena.body':
+    'Это обучение загружено из единого `src/cueline.config.yaml` с пресетом **tabletop**, полосой прогресса и пульсирующей золотой рамкой.',
+  'tour.tabletop.dice.title': 'Бросьте кубики судьбы',
+  'tour.tabletop.dice.body':
+    'Нажмите прямо на подсвеченную кнопку **Бросить 2d6**!\nБлагодаря `advanceOn: { event: click }` тур автоматически перейдёт к следующему шагу.',
+  'tour.tabletop.hand.title': 'Разыграйте карту за ману',
+  'tour.tabletop.hand.body':
+    'Мульти-спотлайт подсвечивает **руку игрока** и **пул маны** одновременно.\nКликните по любой карте `.tabletop-card`, чтобы выложить её на стол.',
+  'tour.tabletop.end.title': 'Передайте ход',
+  'tour.tabletop.end.body':
+    'Нажмите **Завершить ход →**, чтобы закрыть раунд и завершить обучение!',
+  'tour.tabletop.beacon.deck.title': 'Колода добора',
+  'tour.tabletop.beacon.deck.body':
+    'Нажмите на колоду, чтобы добрать карты в руку (до 5 карт).',
+  'tour.tabletop.beacon.mana.title': 'Кристаллы маны',
+  'tour.tabletop.beacon.mana.body':
+    'Восстанавливаются до **3 💎** в начале раунда. Выпадение **8+** на кубиках даёт +1 бонусную ману!',
+  'tour.tabletop.beacon.dice.title': 'Кубики 2d6',
+  'tour.tabletop.beacon.dice.body':
+    'Бросайте кубики в фазу действий, чтобы получить усиление.',
+  'tour.tabletop.beacon.hand.title': 'Карты в руке',
+  'tour.tabletop.beacon.hand.body':
+    'Кликните по любой карте, чтобы разыграть существо, щит или заклинание на поле.',
+  'tour.tabletop.coach.title': 'Все действия выполнены?',
+  'tour.tabletop.coach.body':
+    'Режим `mode: coach` показывает ненавязчивую контекстную подсказку без затемнения стола — партия не блокируется!',
 };
 
 export const tourCopy: Record<Locale, Record<string, string>> = { en: tourEn, ru: tourRu };

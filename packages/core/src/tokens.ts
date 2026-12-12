@@ -38,6 +38,11 @@ export function tokenizeInline(text: string): InlineToken[] {
 export const isSafeLink = (href: string) =>
   /^(https:\/\/|http:\/\/|\/(?!\/)|#|action:[a-zA-Z0-9_.-]+$)/.test(href) && !/[\u0000-\u001f]/.test(href);
 
+export const isSafeMedia = (src: string) =>
+  (/^(https:\/\/|http:\/\/|\/(?!\/)|\.\/)/.test(src) ||
+    /^data:image\/(png|jpeg|jpg|gif|webp|avif);base64,[a-zA-Z0-9+/=]+$/.test(src)) &&
+  !/[\u0000-\u001f]/.test(src);
+
 const svgTags = new Set(['svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'g']);
 const svgAttributes = new Set([
   'viewBox', 'd', 'cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'rx', 'ry', 'x1', 'y1', 'x2', 'y2',
@@ -81,7 +86,10 @@ const fallbackButton = (label: string) => element('span', 'cl-btn', label || 'Un
 
 function findLiveSvg(selector: string, warn?: (message: string) => void): SVGElement | null {
   try {
-    const svg = document.querySelector(selector)?.querySelector('svg');
+    const matched = document.querySelector(selector);
+    const svg = matched?.tagName.toLowerCase() === 'svg'
+      ? (matched as SVGElement)
+      : matched?.querySelector('svg');
     if (!svg) {
       warn?.(`No SVG found for "${selector}"; using a text fallback.`);
       return null;
@@ -116,7 +124,7 @@ function liveElement(selector: string, environment: TokenEnvironment): HTMLEleme
   sample.style.borderColor = style.borderColor;
   sample.style.borderRadius = style.borderRadius;
   sample.style.fontWeight = style.fontWeight;
-  const svg = source.querySelector('svg');
+  const svg = source.tagName.toLowerCase() === 'svg' ? (source as SVGElement) : source.querySelector('svg');
   if (svg) {
     const safeSvg = sanitizeSvg(svg);
     if (safeSvg) sample.prepend(safeSvg);

@@ -21,7 +21,10 @@ export const isStepEligible = (
   context: CuelineContext,
   viewport: 'mobile' | 'tablet' | 'desktop',
   onlyNewSince = 0,
-) => (!onlyNewSince || (step.since ?? 1) > onlyNewSince) && matchesWhen(step.when, context, viewport);
+) =>
+  (!onlyNewSince || (step.since ?? 1) > onlyNewSince) &&
+  step.responsive?.[viewport]?.enabled !== false &&
+  matchesWhen(step.when, context, viewport);
 
 export const matchesRoute = (pattern: string | undefined, path: string): boolean => {
   if (!pattern) return true;
